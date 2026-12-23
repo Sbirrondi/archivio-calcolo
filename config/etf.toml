@@ -503,12 +503,8 @@ series = "TIPS_7_10Y"
 yahoo = "IDTP.L"
 same_index = false
 
-[[etf]]  # iShares USD TIPS 0-5 UCITS ETF USD (Dist)
-isin = "IE00BDQYWQ65"
-series = "TIPS_1_5Y"
-yahoo = "TIP5.L"
-same_index = false
-
+# La classe a distribuzione (IE00BDQYWQ65) non c'è: Yahoo dà in sterline gran parte delle distribuzioni della sua
+# quotazione in dollari a Londra (TIP5.L) e lo scostamento sarebbe sbagliato; quella svizzera ha solo pochi mesi.
 [[etf]]  # iShares USD TIPS 0-5 UCITS ETF USD (Acc)
 isin = "IE000JXFRNI0"
 series = "TIPS_1_5Y"
