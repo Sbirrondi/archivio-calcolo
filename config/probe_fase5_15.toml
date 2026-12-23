@@ -1,0 +1,13 @@
+# Sonda della fase 5 (23/12/2026), seguito di probe_fase5_14: profondità dei fondi indicizzati ad accumulazione trovati
+# per F64, F65 e F67; inizio e fine delle ultime copie archiviate degli indici ICE BofA; il comunicato del LEI in PDF.
+# Si lancia dal workflow «Sonda delle fonti» con extra = config/probe_fase5_15.toml e catalogo = no.
+
+# Vanguard U.K. Inflation-Linked Gilt, Euro Investment Grade Bond e U.K. Investment Grade Bond, classi ad accumulazione.
+etf_check = ["0P0000SHY5.L", "0P00000MNM.F", "0P0000FXJW.L"]
+
+file_sample = [
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-December%202026.pdf",
+  "https://web.archive.org/web/20231211161645id_/https://fred.stlouisfed.org/data/BAMLHE00EHYITRIV.txt",
+  "https://web.archive.org/web/20240525140442id_/https://fred.stlouisfed.org/data/BAMLHYH0A0HYM2TRIV.txt",
+  "https://web.archive.org/web/20210331215422id_/https://fred.stlouisfed.org/data/BAMLCC0A0CMTRIV.txt",
+]
