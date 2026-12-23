@@ -156,6 +156,10 @@ chart_default_years = 10       # periodo iniziale dei grafici della pagina Serie
 last_values = 12              # pagina Serie: gli ultimi valori in tabella
 pit_years = 5                 # pagina Point-in-time: anni mostrati prima della data «come noto al»
 pit_default_years = 1         # pagina Point-in-time: la data proposta è l'ultimo aggiornamento meno questi anni
+# Serie che l'archivio raccoglie ma l'app pubblica non mostra, per la licenza della fonte, ognuna con quella che ne
+# prende il posto (D63). Con withheld = {} l'app mostra tutto. I testi delle colonne al loro posto sono in
+# docs/consegna/testi.toml, [al_posto.<voce>].
+withheld = { CB_LEI = "OECD_CLI_US" }
 
 [instruments]
 justetf_pause_seconds = 3           # pausa tra due pagine di justETF (sonda e run notturna)
