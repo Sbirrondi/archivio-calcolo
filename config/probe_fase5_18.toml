@@ -1,0 +1,10 @@
+# Sonda della fase 5 (23/12/2026): MSCI risponde? Nella prima run vera dal progetto pubblico ha rifiutato tutte le
+# richieste (HTTP 403), mentre mezz'ora prima, da un'altra macchina di GitHub, rispondeva. Quattro indici del catalogo.
+# Si lancia dal workflow «Sonda delle fonti» con extra = config/probe_fase5_18.toml e catalogo = no.
+
+msci_combos = [
+  { code = "990100", name = "MSCI World", variants = ["NETR"], currencies = ["USD"] },
+  { code = "990500", name = "MSCI Europe", variants = ["NETR"], currencies = ["EUR"] },
+  { code = "891800", name = "MSCI Emerging Markets", variants = ["NETR"], currencies = ["USD"] },
+  { code = "106400", name = "MSCI World Quality", variants = ["NETR"], currencies = ["USD"] },
+]
