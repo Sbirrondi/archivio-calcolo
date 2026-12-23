@@ -363,7 +363,7 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
             _say(h, spec.id)
             continue
         if cand.options.get("closed") and not logs[spec.id].empty and not force_full:
-            # an archived copy never changes: it is in the log, and the web archive often refuses requests (D59)
+            # an archived copy never changes and it is already in the log: nothing to ask the web archive (D59)
             health.record(h, spec.id, None, True)
             _say(h, spec.id)
             continue

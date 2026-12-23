@@ -26,6 +26,7 @@ msci_chunk_years = 0                # 0 = una sola richiesta per indice
 timeout_seconds = 30
 retries = 4
 pmi_pause_seconds = 3               # pausa prima di ogni pagina di S&P Global: chi legge troppo in fretta riceve HTTP 202
+lei_pause_seconds = 3               # pausa prima di ogni documento del LEI già uscito, per non pesare sull'archivio web
 
 [health]
 fail_nights_critical = 3            # notti di fila con un modulo fallito prima dell'allarme critico (§11)
@@ -35,14 +36,14 @@ old_revision_years = 5              # revisioni più vecchie di così sono anoma
 
 [probe]
 pause_seconds = 0.5                 # pausa tra le richieste della sonda a Wayback, DBnomics e pagine web
-pdf_pause_seconds = 3               # controllo pdf_text: pausa prima di ogni PDF (l'archivio del web rifiuta chi va troppo in fretta)
+pdf_pause_seconds = 3               # pausa della sonda prima di ogni PDF e di ogni pagina dell'archivio web
 sample_text_bytes = 200000
 sample_binary_max_bytes = 10000000
 old_vintage_date = "2026-03-31"     # vintage FRED precedente alla finestra di 3 anni dell'ICE (§15)
 etf_jump_pct = 10                   # controllo etf_check: un salto giornaliero oltre questa soglia è sospetto
 
 [report]
-schedule = "ogni giorno alle 05:20 UTC, con una run di riserva alle 11:20 UTC"
+schedule = "ogni giorno alle 05:20 UTC, con sei orari di riserva fino alle 16:17 UTC"
 cost = "nessuno: fonti gratuite, GitHub Actions e Streamlit Community Cloud nei limiti gratuiti"
 
 [calendar]
@@ -134,8 +135,8 @@ BIL = { pct = 0.1352, fonte = "https://www.ssga.com/us/en/intermediary/etfs/spdr
 # Consegna (B15): Excel, CSV e nota sugli strumenti, tagliati a una data (mda.delivery). Ogni voce è
 # rappresentata dalla sua serie; le voci senza dati propri dai sostituti qui sotto; dopo ogni voce le serie
 # aggiuntive che ne allungano la storia o ne danno una variante. Testi in docs/consegna/testi.toml.
-substitutes = { F14 = ["AQR_TSMOM", "ETF_DBMF"], M14 = ["OECD_CLI_US"], M46 = ["OECD_CLI_US"] }
-extras = { F06 = ["US_IG_ICE"], F16 = ["US_HY_FUND", "US_HY_ICE"], F61 = ["EZ_GOVT_XGLE"], F65 = ["EUR_IG_D5BG"], F66 = ["EUR_HY_ICE"], F17 = ["UST_20PLUS_SYN"], F68 = ["EZ_GOVT_0_1Y_SYN"], F22 = ["NASDAQ_US_SCV_NTR"], F32 = ["MSCI_US_REIT"], M02 = ["EFFR_D"], M13 = ["ISM_PMI_STORICO"], M29 = ["EC_INDUSTRY_CONF_EA"], M30 = ["EC_SERVICES_CONF_EA"], M31 = ["OECD_BCI_UK"], M35 = ["EONIA"], M38 = ["BUND_2Y_CURVA"], M39 = ["BUND_10Y_CURVA"], M43 = ["EUR_HY_OAS_STORICO"] }
+substitutes = { F14 = ["AQR_TSMOM", "ETF_DBMF"] }
+extras = { F06 = ["US_IG_ICE"], F16 = ["US_HY_FUND", "US_HY_ICE"], F61 = ["EZ_GOVT_XGLE"], F65 = ["EUR_IG_D5BG"], F66 = ["EUR_HY_ICE"], F17 = ["UST_20PLUS_SYN"], F68 = ["EZ_GOVT_0_1Y_SYN"], F22 = ["NASDAQ_US_SCV_NTR"], F32 = ["MSCI_US_REIT"], M02 = ["EFFR_D"], M13 = ["ISM_PMI_STORICO"], M14 = ["OECD_CLI_US"], M29 = ["EC_INDUSTRY_CONF_EA"], M30 = ["EC_SERVICES_CONF_EA"], M31 = ["OECD_BCI_UK"], M35 = ["EONIA"], M38 = ["BUND_2Y_CURVA"], M39 = ["BUND_10Y_CURVA"], M43 = ["EUR_HY_OAS_STORICO"] }
 file_name = "Archivio_dati_storici"
 release_pit_modes = ["alfred", "derivata", "vintage_fonte"]   # serie con le date di pubblicazione vere
 

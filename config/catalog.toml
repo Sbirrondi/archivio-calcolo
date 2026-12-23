@@ -1198,17 +1198,18 @@ frequency = "M"
 unit = "indice (2016 = 100)"
 calendar = "source"
 value_kind = "livello"
-pit_mode = "osservato"
+pit_mode = "vintage_fonte"
 pit_policy = "completa"
 release_lag_days = 25
-max_age_days = 80
-expected_type = "Z"
-phase = 4
-note = "Storico riservato ai membri: esatto da quando lo raccogliamo, storico con il proxy OECD_CLI_US"
+max_age_days = 95
+expected_type = "R"
+phase = 5
+note = "Storia ricostruita dai documenti gratuiti (D60): gli ultimi mesi di ogni uscita sono quelli pubblicati, i precedenti seguono le revisioni annuali; la serie completa dal 1959 è riservata agli abbonati"
+  # L'elenco dei documenti già usciti si legge in ordine, batch per notte (circa 4 minuti ogni 60), poi solo la pagina pubblica.
   [[series.candidates]]
-  source = "pending"
-  code = "Comunicati mensili del Conference Board, raccolti in avanti"
-  options = { provider = "lei" }
+  source = "lei"
+  code = "comunicati e note tecniche mensili"
+  options = { archive = "config/lei.toml", batch = 60, base_year = 2016, rolling_window = true }
 
 [[series]]
 id = "CPI_YOY"
@@ -2144,7 +2145,7 @@ phase = 4
 
 [[series]]
 id = "OECD_CLI_US"
-name = "OECD Composite Leading Indicator USA (proxy storico del LEI)"
+name = "OECD Composite Leading Indicator USA (accanto al LEI, per la storia lunga)"
 group = "controllo"
 role = "controllo"
 of = "CB_LEI"

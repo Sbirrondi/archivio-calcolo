@@ -27,7 +27,7 @@ ALLOWED = {
     "pit_policy": ("completa", "prima_pubblicazione"),
     "expected_type": ("E", "P", "R", "Z", "N"),
 }
-SOURCES = ("fred", "yahoo", "msci", "file", "philly_ads", "transform", "synth", "dbnomics", "oecd", "aqr", "pmi",
+SOURCES = ("fred", "yahoo", "msci", "file", "philly_ads", "transform", "synth", "dbnomics", "oecd", "aqr", "pmi", "lei",
            "pending")
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
