@@ -63,6 +63,11 @@ module_budget_minutes = { fred = 17, yahoo = 8, msci = 6, file = 8, philly_ads =
 # si controllano tra una serie e l'altra e possono essere superati; questa scadenza tiene comunque 15 minuti del
 # timeout di notte.yml per Excel, CSV e caricamento, così il timeout non taglia mai un caricamento a metà.
 fetch_deadline_minutes = 45
+# Una fonte può rifiutare tutte le richieste di una run (MSCI, HTTP 403, il 23/12/2026) e rispondere poco dopo a
+# un'altra macchina: se di una fonte con almeno queste serie non se n'è letta nessuna, l'orario di riserva dopo rifà la
+# run, finché il giorno arriva a questo numero di run (D58).
+retry_source_min_series = 4
+max_runs_per_day = 4
 upload_attempts = 3                 # tentativi di caricamento di ogni file nella Release
 upload_pause_seconds = 30           # pausa tra un tentativo e l'altro
 

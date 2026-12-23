@@ -615,7 +615,8 @@ def _archive_in_release(tag: str, repo: str, run, dest: Path) -> bool:
 def _already_done(today: date, work: Path, settings, *, even_with_critical: bool = False) -> bool:
     """True if the Release holds today's complete run: its health.json is today's and without critical problems (with
     even_with_critical, whatever its problems), and the manifest, uploaded last, lists that very health.json. Then it
-    is copied where --check reads it."""
+    is copied where --check reads it. A day on which a source refused every series is not complete until the day has
+    had max_runs_per_day runs: the next slot comes later and from another machine (D58)."""
     dest = Path(work) / "release"
     shutil.rmtree(dest, ignore_errors=True)
     try:
@@ -626,6 +627,11 @@ def _already_done(today: date, work: Path, settings, *, even_with_critical: bool
     h, man = _read_json(dest / HEALTH), _read_json(dest / MANIFEST)
     if h is None or man is None or h.get("today") != today.isoformat() \
             or (h.get("critical") and not even_with_critical) or manifest.verify(man, dest, [HEALTH]):
+        return False
+    refused = health.refused_sources(h, settings.nightly.retry_source_min_series)
+    if refused and h.get("runs", 1) < settings.nightly.max_runs_per_day:
+        print(f"La run del {today.isoformat()} è nella Release, ma senza una fonte intera ({', '.join(refused)}): si "
+              f"rifà da questa macchina.", flush=True)
         return False
     (Path(work) / "archivio").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(dest / HEALTH, Path(work) / "archivio" / HEALTH)

@@ -6,11 +6,21 @@ name: Run notturna
 #
 # Alle 05:20 UTC la run principale; poi altri orari di riserva, perché GitHub non garantisce le run programmate. Un
 # orario di riserva non fa niente se la run del giorno è già nell'archivio (--skip-if-ran); solo quello delle 11:20 la
-# rifà anche se ha un critico (--skip-if-done), così una notte con un problema si ritenta una volta.
+# rifà anche se ha un critico (--skip-if-done), così una notte con un problema si ritenta una volta. Se però una fonte
+# ha rifiutato tutte le sue serie, ogni orario di riserva rifà la run, più tardi e da un'altra macchina, fino al numero
+# di run al giorno in config/settings.toml (max_runs_per_day).
 # Nessun orario allo scoccare dell'ora, il minuto più affollato di GitHub.
 # Il passo «Controllo» esce con 1 se c'è un problema critico: la run diventa rossa e GitHub manda un'email.
 
 on:
+  schedule:
+    - cron: "20 5 * * *"
+    - cron: "47 6 * * *"
+    - cron: "17 8 * * *"
+    - cron: "47 9 * * *"
+    - cron: "20 11 * * *"
+    - cron: "47 13 * * *"
+    - cron: "17 16 * * *"
   workflow_dispatch:
     inputs:
       prova:

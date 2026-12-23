@@ -27,8 +27,8 @@ def add_critical(h: dict, reason: str) -> None:
 
 
 def finish(h: dict, prev: dict | None, issues: list, settings) -> None:
-    """Failure streaks per module, the critical reasons and the overall ok. A streak counts nights: another run of
-    the same day that fails again does not lengthen it."""
+    """Failure streaks per module, how many runs the day has had, the critical reasons and the overall ok. A streak
+    counts nights: another run of the same day that fails again does not lengthen it."""
     prev = prev or {}
     prev_modules = prev.get("modules", {})
     same_day = prev.get("today") == h["today"]
@@ -48,10 +48,18 @@ def finish(h: dict, prev: dict | None, issues: list, settings) -> None:
             add_critical(h, f"modulo {module}: fallito per {streak} notti di fila")
     if attempted and all(not e["ok"] for e in attempted):
         add_critical(h, "tutte le fonti fallite")
+    h["runs"] = int(prev.get("runs", 1)) + 1 if same_day else 1
     h["last_full"] = {**prev.get("last_full", {}), **h.get("last_full", {})}
     h["issues"] = [asdict(i) for i in issues]
     h["ok"] = not h["critical"] and all(e["ok"] for e in h["series"].values()) \
         and not any(i.severity == "errore" for i in issues)
+
+
+def refused_sources(h: dict, min_series: int) -> list[str]:
+    """The sources with at least min_series series of which not one was read: the source refused the whole run (MSCI,
+    HTTP 403, on 23/12/2026), so another run, later and on another machine, can still save the day."""
+    return sorted(name for name, m in (h.get("modules") or {}).items()
+                  if m.get("attempted", 0) >= min_series and m.get("failed") == m.get("attempted"))
 
 
 def check_exit_code(path: Path, settings, now: datetime) -> int:
