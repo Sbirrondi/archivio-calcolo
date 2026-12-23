@@ -30,7 +30,7 @@ né negli artifact.
 |---|---|---|
 | `notte.yml` | Aggiorna l'archivio | Ogni notte alle 05:20 UTC, con orari di riserva; anche a mano |
 | `sonda.yml` | Prova le fonti senza toccare l'archivio | A mano |
-| `attivita.yml` | Scrive la data in `attivita.txt`, perché GitHub non spenga gli orari | Due volte al mese |
+| `registro.yml` | Aggiunge a `notti.csv` data, durata ed esito delle run notturne | Due volte al mese |
 
 Le chiavi sono nei segreti del progetto, mai nel codice: `ARCHIVIO_TOKEN` scrive nel progetto privato, `FRED_API_KEY`
 legge la FRED.

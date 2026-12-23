@@ -1,0 +1,47 @@
+name: Registro delle notti
+
+# Due volte al mese aggiunge a notti.csv le run notturne finite dall'ultima volta, con data, durata ed esito: la storia
+# delle notti resta anche quando GitHub cancella le run e i loro log. Una run di riserva che non ha avuto niente da fare
+# (verde in meno di MINUTI) non è una notte. È anche l'attività che tiene accesi gli orari: GitHub li spegne nei
+# progetti pubblici fermi da 60 giorni.
+
+on:
+  schedule:
+    - cron: "23 4 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read            # legge l'elenco delle run
+  contents: write          # solo su questo progetto, solo per notti.csv
+
+jobs:
+  registro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Aggiunge le notti
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MINUTI: 3
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --workflow notte.yml --status completed --limit 400 \
+            --json databaseId,startedAt,updatedAt,event,conclusion > "$RUNNER_TEMP/run.json"
+          jq -r --argjson minuti "$MINUTI" '
+            sort_by(.databaseId)[]
+            | ((.updatedAt | fromdate) - (.startedAt | fromdate)) as $secondi
+            | select(.conclusion != "success" or $secondi >= $minuti * 60)
+            | [.databaseId, .startedAt[0:10], .startedAt[11:16], ($secondi / 60 | round),
+               (if .event == "schedule" then "orario" else "a mano" end),
+               ({"success": "verde", "cancelled": "interrotta"}[.conclusion] // "rossa")]
+            | map(tostring) | join(",")' "$RUNNER_TEMP/run.json" > "$RUNNER_TEMP/run.csv"
+          if [ ! -s notti.csv ]; then echo "run,data,inizio_utc,minuti,avvio,esito" > notti.csv; fi
+          awk -F, 'NR == FNR { viste[$1]; next } !($1 in viste)' notti.csv "$RUNNER_TEMP/run.csv" > "$RUNNER_TEMP/nuove.csv"
+          cat "$RUNNER_TEMP/nuove.csv" >> notti.csv
+          git add notti.csv
+          if git diff --cached --quiet; then echo "Nessuna notte nuova."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Registro delle notti al $(date -u +%d/%m/%Y)"
+          git push -q
