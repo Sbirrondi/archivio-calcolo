@@ -1,0 +1,108 @@
+name: Run notturna
+
+# Aggiorna l'archivio ogni notte: scarica l'archivio precedente dal progetto privato che lo contiene, aggiunge le righe
+# nuove e le revisioni, controlla l'integrità, rifà tabelle, controlli, Excel e CSV e ricarica tutto là.
+# In questo progetto c'è solo il codice: nessun dato nei file, nei log o negli artifact.
+#
+# Alle 05:20 UTC la run principale; poi altri orari di riserva, perché GitHub non garantisce le run programmate. Un
+# orario di riserva non fa niente se la run del giorno è già nell'archivio (--skip-if-ran); solo quello delle 11:20 la
+# rifà anche se ha un critico (--skip-if-done), così una notte con un problema si ritenta una volta.
+# Nessun orario allo scoccare dell'ora, il minuto più affollato di GitHub.
+# Il passo «Controllo» esce con 1 se c'è un problema critico: la run diventa rossa e GitHub manda un'email.
+
+on:
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "Prova: costruisce l'archivio senza aggiornare quello vero (va nella release «salvataggio»)"
+        type: boolean
+        default: false
+      full:
+        description: "Scarico completo di controllo di tutte le serie"
+        type: boolean
+        default: false
+      bootstrap:
+        description: "Parti da zero se non c'è un archivio (solo il primo avvio o un ripristino deciso)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read           # sull'archivio si scrive con la chiave ARCHIVIO_TOKEN, solo nei passi che la usano
+
+concurrency:
+  group: notte
+  cancel-in-progress: false
+
+jobs:
+  notte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75                 # 45 di scarico delle serie, 15 per gli strumenti, 15 per file e caricamento
+    defaults:
+      run:
+        shell: bash                     # con pipefail: la maschera dei log non nasconde un errore del comando
+    env:
+      PYTHONPATH: src
+      ARCHIVIO: Sbirrondi/market-data-archive
+      # I log di un progetto pubblico li può leggere chiunque: i numeri con i decimali diventano «…».
+      MASCHERA: 's/[0-9]+[.,][0-9]+/…/g'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa
+        run: "pip install --require-hashes -r requirements.txt --only-binary :all:"
+
+      - name: Run notturna
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          GH_TOKEN: ${{ secrets.ARCHIVIO_TOKEN }}
+          # Solo le run programmate saltano (una run lanciata a mano lavora sempre): la riserva delle 11:20 se il
+          # giorno è completo senza critici, gli altri orari appena il giorno è nell'archivio.
+          SKIP: ${{ github.event_name != 'schedule' && ' ' || (github.event.schedule == '20 11 * * *' && '--skip-if-done' || '--skip-if-ran') }}
+          FULL: ${{ inputs.full && '--full' || '' }}
+          BOOT: ${{ inputs.bootstrap && '--bootstrap' || '' }}
+          PROVA: ${{ inputs.prova && '--no-upload' || '' }}
+        run: python -m mda.nightly $SKIP $FULL $BOOT $PROVA 2>&1 | sed -uE "$MASCHERA"
+
+      # Confronto con la FRED per due strade indipendenti: vintage di UNRATE, CPIAUCNS e WALCL in tre date, YoY
+      # contro units=pc1. Una differenza rende la run rossa. Se la run è stata saltata non c'è niente da verificare.
+      - name: Verifica dal vivo
+        if: success()
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python -m mda.verify_live 2>&1 | sed -uE "$MASCHERA"
+
+      - name: Controllo
+        if: always()
+        run: python -m mda.nightly --check 2>&1 | sed -uE "$MASCHERA"
+
+      # Quello che in un progetto privato sarebbe un artifact va nella release «salvataggio» del progetto privato, una
+      # sola copia riscritta ogni volta: l'archivio di una prova, o quello di una run andata storta (anche un
+      # caricamento interrotto), che così si può ricaricare a mano.
+      - name: Conserva l'archivio nel progetto privato
+        if: failure() || cancelled() || inputs.prova
+        env:
+          GH_TOKEN: ${{ secrets.ARCHIVIO_TOKEN }}
+          RUN: ${{ github.run_id }}
+        run: |
+          files=()
+          for f in work/out/archivio.tar work/out/manifest.json work/out/strumenti.xlsx work/archivio/health.json; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
+          if [ ${#files[@]} -eq 0 ]; then echo "Niente da conservare."; exit 0; fi
+          for i in 1 2 3 4 5; do
+            gh release view salvataggio --repo "$ARCHIVIO" > /dev/null 2>&1 \
+              || gh release create salvataggio --repo "$ARCHIVIO" --prerelease --title "Salvataggio" \
+                   --notes "L'archivio dell'ultima prova o dell'ultima run andata storta: non è l'archivio in uso." || true
+            if gh release upload salvataggio "${files[@]}" --repo "$ARCHIVIO" --clobber; then
+              echo "Conservati ${#files[@]} file della run $RUN."; exit 0
+            fi
+            sleep 60
+          done
+          exit 1

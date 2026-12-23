@@ -3092,7 +3092,7 @@ note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo racco
   [[series.candidates]]
   source = "pmi"
   code = "S&P Global Eurozone Manufacturing PMI"         # titolo esatto del comunicato finale
-  options = { headline = ["Manufacturing PMI", "Manufacturing Purchasing Managers"], rolling_window = true }
+  options = { headline = ["Eurozone Manufacturing PMI", "Eurozone Manufacturing Purchasing Managers"], rolling_window = true }
 
 [[series]]
 id = "PMI_EA_SERVICES"
@@ -3114,7 +3114,7 @@ note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo racco
   [[series.candidates]]
   source = "pmi"
   code = "S&P Global Eurozone Composite PMI"         # titolo esatto del comunicato finale
-  options = { headline = ["Services PMI Business Activity Index"], rolling_window = true }
+  options = { headline = ["Eurozone Services PMI Business Activity Index"], rolling_window = true }
 
 [[series]]
 id = "PMI_UK_MANUF"
@@ -3158,7 +3158,7 @@ note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo racco
   [[series.candidates]]
   source = "pmi"
   code = "S&P Global UK Services PMI"         # titolo esatto del comunicato finale
-  options = { headline = ["Services PMI Business Activity Index"], rolling_window = true }
+  options = { headline = ["UK Services PMI Business Activity Index"], rolling_window = true }
 
 [[series]]
 id = "EC_INDUSTRY_CONF_EA"
