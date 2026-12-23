@@ -1,0 +1,16 @@
+# Sonda della fase 5 (23/12/2026): copie archiviate delle pagine del LEI (Conference Board, M14 e M46). Servono a due cose:
+# i mesi di cui manca il comunicato in PDF (2022, 2023, 2024, 2025, 2026) e la storia prima del 2015, negli indirizzi che
+# il Conference Board usava allora. Solo gli elenchi: le pagine si leggono con la sonda dopo.
+# Si lancia dal workflow «Sonda delle fonti» con extra = config/probe_fase5_19.toml e catalogo = no.
+
+whole_sample = [
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/topics/us-leading-indicators&matchType=prefix&output=json&filter=statuscode:200&collapse=digest&fl=timestamp,original,length&limit=3000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/data/bcicountry.cfm&matchType=prefix&output=json&filter=statuscode:200&fl=timestamp,original,length&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/data/bci&matchType=prefix&output=json&filter=statuscode:200&collapse=digest&fl=timestamp,original,length&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/economics/bci&matchType=prefix&output=json&filter=statuscode:200&collapse=digest&fl=timestamp,original,length&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/pdf_free/economics/bci&matchType=prefix&output=json&filter=statuscode:200&collapse=digest&fl=timestamp,original,length&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/pdf_free/press/&matchType=prefix&output=json&filter=statuscode:200&collapse=urlkey&fl=timestamp,original,length&to=2016&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/press/pressdetail.cfm&matchType=prefix&output=json&filter=statuscode:200&collapse=urlkey&fl=timestamp,original,length&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=globalindicators.org&matchType=domain&output=json&filter=statuscode:200&collapse=digest&fl=timestamp,original,length&limit=5000",
+  "https://web.archive.org/cdx/search/cdx?url=tcb-indicators.org&matchType=domain&output=json&filter=statuscode:200&collapse=digest&fl=timestamp,original,length&limit=5000",
+]
