@@ -159,6 +159,30 @@ note = "Proxy: ETF iShares iBoxx $ Investment Grade Corporate Bond (LQD). L'indi
   code = "BAMLCC0A0CMTRIV"
 
 [[series]]
+id = "US_IG_ICE"
+name = "ICE BofA US Corporate Index, rendimento totale (copia archiviata della FRED)"
+group = "controllo"
+role = "estensione"
+of = "US_IG_CORP"
+frequency = "D"
+unit = "indice"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 36500                # copia archiviata: serie chiusa
+expected_type = "P"
+phase = 5
+note = "Copia archiviata (Wayback Machine) del file della FRED: dal 31/12/1972 al 30/03/2021 (sonda del 23/12/2026). Serie chiusa, in una colonna separata"
+  [[series.candidates]]
+  source = "file"
+  code = "BAMLCC0A0CMTRIV (copia del 31/03/2021)"
+  options = { url = "https://web.archive.org/web/20210331215422id_/https://fred.stlouisfed.org/data/BAMLCC0A0CMTRIV.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d", closed = true }
+
+[[series]]
 id = "MSCI_USA_QUALITY"
 items = ["F07"]
 name = "MSCI USA Quality Index"
@@ -1096,7 +1120,7 @@ note = "Storico di BAMLH0A0HYM2 prima della finestra di 3 anni della FRED, dalla
   [[series.candidates]]
   source = "file"
   code = "BAMLH0A0HYM2 (copia del 04/11/2025)"
-  options = { url = "https://web.archive.org/web/20251104000000id_/https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2", format = "csv", date_column = "observation_date", value_column = "BAMLH0A0HYM2", date_format = "%Y-%m-%d" }
+  options = { url = "https://web.archive.org/web/20251104000000id_/https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2", format = "csv", date_column = "observation_date", value_column = "BAMLH0A0HYM2", date_format = "%Y-%m-%d", closed = true }
 
 [[series]]
 id = "ICSA"
@@ -1162,7 +1186,7 @@ note = "Valori ufficiali ISM dalla vecchia serie FRED NAPM (tolta dalla FRED nel
   [[series.candidates]]
   source = "file"
   code = "NAPM"
-  options = { url = "https://web.archive.org/web/20150925023016id_/https://research.stlouisfed.org/fred2/data/NAPM.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d" }
+  options = { url = "https://web.archive.org/web/20150925023016id_/https://research.stlouisfed.org/fred2/data/NAPM.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d", closed = true }
 
 [[series]]
 id = "CB_LEI"
@@ -1883,6 +1907,30 @@ note = "La voce F16 ammette ETF o fondo: il fondo dà più storia (decisione D5)
   source = "yahoo"
   code = "VWEHX"
   options = { kind = "fund" }
+
+[[series]]
+id = "US_HY_ICE"
+name = "ICE BofA US High Yield Index, rendimento totale (copia archiviata della FRED)"
+group = "controllo"
+role = "estensione"
+of = "US_HY_ETF"
+frequency = "D"
+unit = "indice"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 36500                # copia archiviata: serie chiusa
+expected_type = "P"
+phase = 5
+note = "Copia archiviata (Wayback Machine) del file della FRED: dal 31/08/1986 al 23/05/2024 (sonda del 23/12/2026). Serie chiusa, in una colonna separata"
+  [[series.candidates]]
+  source = "file"
+  code = "BAMLHYH0A0HYM2TRIV (copia del 25/05/2024)"
+  options = { url = "https://web.archive.org/web/20240525140442id_/https://fred.stlouisfed.org/data/BAMLHYH0A0HYM2TRIV.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d", closed = true }
 
 [[series]]
 id = "UST_20PLUS_SYN"
@@ -2636,6 +2684,30 @@ exclude = [{ dal = 2008-01-01, al = 2013-06-25, motivo = "Yahoo non ha le distri
   options = { kind = "etf" }
 
 [[series]]
+id = "EZ_GOVT_XGLE"
+name = "Xtrackers II Eurozone Government Bond UCITS ETF 1C (XGLE), rendimento totale"
+group = "controllo"
+role = "estensione"
+of = "EZ_GOVT"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "ETF ad accumulazione: il prezzo è già un rendimento totale, dal 02/01/2008 (sonda del 23/12/2026). Colonna separata da F61"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "XGLE.DE"
+  options = { kind = "etf" }
+
+[[series]]
 id = "EZ_GOVT_1_3Y"
 items = ["F62"]
 name = "Titoli di Stato dell'area euro 1–3 anni"
@@ -2734,6 +2806,30 @@ exclude = [{ dal = 2008-01-01, al = 2013-06-25, motivo = "Yahoo non ha le distri
   options = { kind = "etf" }
 
 [[series]]
+id = "EUR_IG_D5BG"
+name = "Xtrackers II EUR Corporate Bond UCITS ETF 1C (D5BG), rendimento totale"
+group = "controllo"
+role = "estensione"
+of = "EUR_IG_CORP"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "ETF ad accumulazione: il prezzo è già un rendimento totale, dal 23/02/2010 (sonda del 23/12/2026); dal 01/02/2017 segue un altro indice della stessa classe. Colonna separata da F65"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "D5BG.DE"
+  options = { kind = "etf" }
+
+[[series]]
 id = "EUR_HY_CORP"
 items = ["F66"]
 name = "Obbligazioni societarie high yield in euro"
@@ -2757,6 +2853,30 @@ exclude = [{ dal = 2008-01-01, al = 2013-02-19, motivo = "Yahoo non ha le distri
   source = "yahoo"
   code = "IHYG.L"
   options = { kind = "etf" }
+
+[[series]]
+id = "EUR_HY_ICE"
+name = "ICE BofA Euro High Yield Index, rendimento totale (copia archiviata della FRED)"
+group = "controllo"
+role = "estensione"
+of = "EUR_HY_CORP"
+frequency = "D"
+unit = "indice"
+currency = "EUR"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 36500                # copia archiviata: serie chiusa
+expected_type = "P"
+phase = 5
+note = "Copia archiviata (Wayback Machine) del file della FRED: dal 31/12/1997 al 08/12/2023 (sonda del 23/12/2026). Serie chiusa, in una colonna separata"
+  [[series.candidates]]
+  source = "file"
+  code = "BAMLHE00EHYITRIV (copia del 11/12/2023)"
+  options = { url = "https://web.archive.org/web/20231211161645id_/https://fred.stlouisfed.org/data/BAMLHE00EHYITRIV.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d", closed = true }
 
 [[series]]
 id = "GBP_IG_CORP"
@@ -3591,7 +3711,7 @@ note = "Copia archiviata (Wayback Machine) del file della FRED: dal 31/12/1997 a
   [[series.candidates]]
   source = "file"
   code = "BAMLHE00EHYIOAS (copia del 22/02/2024)"
-  options = { url = "https://web.archive.org/web/20240222010752id_/https://fred.stlouisfed.org/data/BAMLHE00EHYIOAS.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d" }
+  options = { url = "https://web.archive.org/web/20240222010752id_/https://fred.stlouisfed.org/data/BAMLHE00EHYIOAS.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d", closed = true }
 
 [[series]]
 id = "VSTOXX"

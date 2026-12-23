@@ -16,7 +16,8 @@ def new(run_at: str, today: date) -> dict:
 
 def record(h: dict, series_id: str, source_module: str | None, ok: bool, error: str | None = None, appended: int = 0,
            conflicts: int = 0, status: str | None = None) -> None:
-    """One series of the night. source_module None: the series is not built yet and is not a source attempt."""
+    """One series of the night. source_module None: no source was asked (the series is not built yet, or it is a closed
+    copy already in the log)."""
     h["series"][series_id] = {"module": source_module, "ok": bool(ok), "error": redact(error), "appended": int(appended),
                               "conflicts": int(conflicts),
                               "status": status or ("aggiornata" if ok else "fallita")}

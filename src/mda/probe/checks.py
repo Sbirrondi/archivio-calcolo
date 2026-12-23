@@ -355,6 +355,8 @@ def whole_sample(url: str, ctx: ProbeContext) -> ProbeResult:
 
 def _file_sample(url: str, ctx: ProbeContext, *, whole: bool) -> ProbeResult:
     r = ProbeResult("whole_sample" if whole else "file_sample", url)
+    if urllib.parse.urlsplit(url).hostname == "web.archive.org":
+        ctx.sleep(ctx.settings.probe.pdf_pause_seconds)     # it refuses who reads too fast
     resp = _get(ctx, url, headers=BROWSER_UA)
     r.status = resp.status_code
     if resp.status_code != 200:

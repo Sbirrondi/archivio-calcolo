@@ -362,6 +362,11 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
                           error=f"tempo del modulo esaurito ({limit} minuti): la serie riprende la notte dopo")
             _say(h, spec.id)
             continue
+        if cand.options.get("closed") and not logs[spec.id].empty and not force_full:
+            # an archived copy never changes: it is in the log, and the web archive often refuses requests (D59)
+            health.record(h, spec.id, None, True)
+            _say(h, spec.id)
+            continue
         every = settings.fred.full_every_days if module == "fred" else settings.market.full_every_days
         due = force_full or _due(last_full.get(spec.id), today, every)
         ctx.full = {"fred": due, "market": due}
