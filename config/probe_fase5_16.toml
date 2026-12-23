@@ -1,0 +1,29 @@
+# Sonda della fase 5 (23/12/2026): il comunicato mensile del LEI (Conference Board, M14 e M46). Il testo dell'ultimo, i
+# comunicati dei mesi scorsi ancora in linea e le copie archiviate: ognuno è un vintage, con la sua data di uscita.
+# Si lancia dal workflow «Sonda delle fonti» con extra = config/probe_fase5_16.toml e catalogo = no.
+
+whole_sample = [
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-December%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-November%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-October%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-September%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-August%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-July%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-June%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-May%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-April%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-March%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-February%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-January%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-December%202025.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-June%202025.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-December%202024.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-June%202024.pdf",
+]
+
+# Elenco delle copie archiviate: i PDF dei comunicati e la pagina dell'indice (una copia al mese).
+file_sample = [
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/pdf_free/press/US*&output=json&filter=statuscode:200&limit=1000",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/topics/us-leading-indicators&output=json&filter=statuscode:200&collapse=timestamp:6&limit=400",
+  "https://web.archive.org/cdx/search/cdx?url=www.conference-board.org/data/bcicountry.cfm*&output=json&filter=statuscode:200&collapse=timestamp:6&limit=400",
+]
