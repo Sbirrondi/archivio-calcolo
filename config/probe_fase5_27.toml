@@ -1,0 +1,94 @@
+# Sonda della fase 5f (23/12/2026): gli strumenti candidati per le voci finanziarie che non ne avevano ancora uno.
+# Stesso formato e stessi controlli di config/probe_fase5_12.toml: la pagina justETF deve essere di quell'ISIN, i
+# simboli li dà Yahoo per ISIN e, dove il simbolo è indicato, se ne controllano valuta, borsa e profondità. Entrano in
+# config/etf.toml solo gli strumenti verificati, con same_index = false quando l'indice è vicino ma non lo stesso.
+
+[[etf]]  # F05/F56: iShares USD TIPS 0-5 UCITS ETF USD (Dist)
+isin = "IE00BDQYWQ65"
+series = "TIPS_1_5Y"
+yahoo = "TIP5.L"
+
+[[etf]]  # F05/F56: iShares USD TIPS 0-5 UCITS ETF USD (Acc)
+isin = "IE000JXFRNI0"
+series = "TIPS_1_5Y"
+yahoo = ""
+
+[[etf]]  # F11: State Street SPDR S&P U.S. Materials Select Sector UCITS ETF
+isin = "IE00BWBXM831"
+series = "MSCI_USA_MATERIALS"
+yahoo = "SXLB.L"
+
+[[etf]]  # F11: iShares S&P 500 Materials Sector UCITS ETF
+isin = "IE00B4MKCJ84"
+series = "MSCI_USA_MATERIALS"
+yahoo = "IUMS.L"
+
+[[etf]]  # F14: iMGP DBi Managed Futures Fund R USD UCITS ETF
+isin = "LU2951555585"
+series = "SG_TREND"
+yahoo = ""
+
+[[etf]]  # F14: iMGP DBi Managed Futures Fund R EUR ETF UCITS ETF
+isin = "LU2951555403"
+series = "SG_TREND"
+yahoo = ""
+
+[[etf]]  # F18, F32, F34: iShares US Property Yield UCITS ETF USD (Dist)
+isin = "IE00B1FZSF77"
+series = "MSCI_USA_REIT"
+yahoo = "IDUP.L"
+
+[[etf]]  # F18, F32, F34: iShares US Property Yield UCITS ETF USD (Acc)
+isin = "IE00BKPT2R27"
+series = "MSCI_USA_REIT"
+yahoo = ""
+
+[[etf]]  # F18, F32, F34: Invesco US Real Estate Sector UCITS ETF
+isin = "IE00BYM8JD58"
+series = "MSCI_USA_REAL_ESTATE"
+yahoo = "XRES.L"
+
+[[etf]]  # F22: State Street SPDR MSCI USA Small Cap Value Weighted UCITS ETF
+isin = "IE00BSPLC413"
+series = "NASDAQ_US_SCV_TR"
+yahoo = "USSC.L"
+
+[[etf]]  # F31: Xtrackers MSCI USA Communication Services UCITS ETF 1D
+isin = "IE00BNC1G707"
+series = "MSCI_USA_COMM_SERV"
+yahoo = "XUCM.L"
+
+[[etf]]  # F31: State Street SPDR S&P U.S. Communication Services Select Sector UCITS ETF
+isin = "IE00BFWFPX50"
+series = "MSCI_USA_COMM_SERV"
+yahoo = "SXLC.L"
+
+[[etf]]  # F31: iShares S&P 500 Communication Sector UCITS ETF
+isin = "IE00BDDRF478"
+series = "MSCI_USA_COMM_SERV"
+yahoo = "IUCM.L"
+
+[[etf]]  # F44: UBS Factor MSCI EMU Quality Screened UCITS ETF EUR (Dist)
+isin = "LU1215451524"
+series = "MSCI_EMU_QUALITY"
+yahoo = ""
+
+[[etf]]  # F68: Amundi Prime Euro Government Bond 0-1Y UCITS ETF Acc
+isin = "LU2233156582"
+series = "EZ_GOVT_0_1Y"
+yahoo = "PRAB.DE"
+
+[[etf]]  # F70: Xtrackers II GBP Overnight Rate Swap UCITS ETF 1D
+isin = "LU0321464652"
+series = "UK_GILTS_0_1Y"
+yahoo = "XSTR.L"
+
+[[etf]]  # F70: Amundi Smart Overnight Return UCITS ETF C-GBP
+isin = "LU1230136894"
+series = "UK_GILTS_0_1Y"
+yahoo = "CSH2.L"
+
+[[etf]]  # F71: L&G UK Gilt 0-5 Year UCITS ETF
+isin = "IE00BLRPQK69"
+series = "UK_GILTS_1_3Y"
+yahoo = "UKG5.L"
