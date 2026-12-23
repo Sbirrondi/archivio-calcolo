@@ -1,0 +1,13 @@
+# Sonda della fase 5 (23/12/2026): i grafici del LEI nei PDF del Conference Board (M14 e M46), per confrontare la storia
+# ricostruita con quella disegnata dalla fonte. Workflow «Sonda delle fonti», extra = config/probe_fase5_23.toml, catalogo = no.
+
+whole_sample = [
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20PRESS%20RELEASE-December%202026.pdf",
+  "https://www.conference-board.org/pdf_free/press/US%20LEI%20Technical%20Notes%20-%20December%202026.pdf",
+  "https://web.archive.org/web/20120126164656id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4390_1327575981.pdf",
+  "https://web.archive.org/web/20150912150525id_/https://www.conference-board.org/pdf_free/press/US%20LEI%20-%20Tech%20Notes%2082015.pdf",
+  "https://web.archive.org/web/20211227004210id_/https://www.conference-board.org/pdf_free/press/US%20LEI%20-%20Tech%20Notes%20December%202021.pdf",
+  "https://www.conference-board.org/images/us-lei-dec-2026-1.png",
+  "https://www.conference-board.org/images/us-lei-dec-2026-2.png",
+  "https://www.conference-board.org/images/us-lei-dec-2026-3.png",
+]
