@@ -154,6 +154,7 @@ snapshot = ["SP500_TR", "MSCI_WORLD_EX_USA", "UST_7_10Y", "GOLD_SPOT", "DTWEXBGS
 snapshot_years = 10            # anni dell'andamento e della variazione in «Mercati in breve»
 chart_default_years = 10       # periodo iniziale dei grafici della pagina Serie
 last_values = 12              # pagina Serie: gli ultimi valori in tabella
+chart_series = 6              # pagina Serie: al massimo tante serie insieme, compresa quella della pagina
 pit_years = 5                 # pagina Point-in-time: anni mostrati prima della data «come noto al»
 pit_default_years = 1         # pagina Point-in-time: la data proposta è l'ultimo aggiornamento meno questi anni
 instruments_first = "MSCI_WORLD"   # pagina Strumenti: l'indice con cui si apre
