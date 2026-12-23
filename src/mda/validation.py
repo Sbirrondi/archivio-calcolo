@@ -2,6 +2,8 @@
 
 Over the days both series have, the last common day of each month gives the month-end levels; from their monthly
 returns: the annual return difference net of the ETF's declared fee, the annualized tracking error and the correlation.
+The European and British reconstructions have no control ETF in the catalog: the instruments of the register judge
+them, with the comparison the night makes for the instruments' summary and the TER it reads from justETF (D62).
 A reconstruction below the thresholds stays published and is marked «da rivedere» (coverage.json, health.json, the
 Excel catalog). Every number comes from the logs."""
 from __future__ import annotations
@@ -26,6 +28,20 @@ def _month_end_levels(recon: pd.Series, etf: pd.Series) -> tuple[pd.DataFrame, p
     return both, both.groupby(both.index.to_period("M")).tail(1)
 
 
+def _judge(out: dict, thresholds) -> dict:
+    """ok (None when not judged) and the note of a comparison, from its months, numbers and fee."""
+    notes = [] if out["fee_pct"] is not None else ["commissione non inserita"]
+    if out["months"] < thresholds.min_months:
+        notes.append(f"periodo comune troppo breve per un giudizio ({out['months']} mesi)")
+    else:
+        diff, te, corr = out["annual_diff_pct"], out["tracking_error_pct"], out["correlation"]
+        out["ok"] = bool(diff is not None and abs(diff) <= thresholds.max_annual_diff_pct
+                         and te is not None and te <= thresholds.max_tracking_error_pct
+                         and corr is not None and corr >= thresholds.min_correlation)
+    out["note"] = "; ".join(notes) or None
+    return out
+
+
 def validate(recon: pd.Series, etf: pd.Series, fee_pct: float | None, thresholds) -> dict:
     """months, from, to, annual_diff_pct, tracking_error_pct, correlation, fee_pct, ok (None when not judged) and a
     note. annual_diff_pct = annualized return of the reconstruction − (the ETF's + its fee); tracking error = standard
@@ -35,7 +51,6 @@ def validate(recon: pd.Series, etf: pd.Series, fee_pct: float | None, thresholds
     n = int(len(r))
     out = {"months": n, "from": None, "to": None, "annual_diff_pct": None, "tracking_error_pct": None,
            "correlation": None, "fee_pct": fee_pct, "ok": None, "note": None}
-    notes = [] if fee_pct is not None else ["commissione non inserita"]
     if not both.empty:
         out["from"], out["to"] = both.index[0].date().isoformat(), both.index[-1].date().isoformat()
     if n >= 2:
@@ -44,15 +59,17 @@ def validate(recon: pd.Series, etf: pd.Series, fee_pct: float | None, thresholds
         out["annual_diff_pct"] = _number(annual(r["recon"]) - (annual(r["etf"]) + (fee_pct or 0.0)))
         out["tracking_error_pct"] = _number((r["recon"] - r["etf"]).std(ddof=1) * math.sqrt(12.0) * 100.0)
         out["correlation"] = _number(r["recon"].corr(r["etf"]))
-    if n < thresholds.min_months:
-        notes.append(f"periodo comune troppo breve per un giudizio ({n} mesi)")
-    else:
-        diff, te, corr = out["annual_diff_pct"], out["tracking_error_pct"], out["correlation"]
-        out["ok"] = bool(diff is not None and abs(diff) <= thresholds.max_annual_diff_pct
-                         and te is not None and te <= thresholds.max_tracking_error_pct
-                         and corr is not None and corr >= thresholds.min_correlation)
-    out["note"] = "; ".join(notes) or None
-    return out
+    return _judge(out, thresholds)
+
+
+def _note_the_passed(results: list[dict]) -> list[dict]:
+    """A comparison below the thresholds says which ones the reconstruction passes."""
+    passed = [r["ticker"] for r in results if r["ok"] is True]
+    for r in results:
+        if r["ok"] is False and passed:
+            r["note"] = "; ".join(x for x in (r["note"], f"sotto soglia, ma la ricostruzione supera il confronto con "
+                                                         f"{', '.join(passed)}") if x)
+    return results
 
 
 def controls_of(spec, specs) -> list:
@@ -90,13 +107,33 @@ def validate_all(specs, logs: dict[str, pd.DataFrame], settings) -> dict[str, li
             fee = (fees.get(ticker) or {}).get("pct") if _has_fee(cand) else 0.0
             results.append({"etf": etf_spec.id, "ticker": ticker,
                             **validate(as_of(recon, None), as_of(etf, None), fee, v)})
-        passed = [r["ticker"] for r in results if r["ok"] is True]
-        for r in results:
-            if r["ok"] is False and passed:
-                r["note"] = "; ".join(x for x in (r["note"], f"sotto soglia, ma la ricostruzione supera il confronto "
-                                                             f"con {', '.join(passed)}") if x)
         if results:
-            out[spec.id] = results
+            out[spec.id] = _note_the_passed(results)
+    return out
+
+
+def from_instruments(summary: pd.DataFrame, settings) -> dict[str, list[dict]]:
+    """The reconstructions judged by the instruments of the register ([validation] instrument_controls: for each one,
+    the listings of the funds with its same maturities), from the rows of the instruments' summary that have the
+    comparison (mda.instruments.summary). The fee is the fund's TER."""
+    v = settings.validation
+    out: dict[str, list[dict]] = {}
+    if summary.empty:
+        return out
+    for sid, listings in (getattr(v, "instrument_controls", None) or {}).items():
+        results = []
+        for listing in listings:
+            rows = summary[(summary["serie"] == sid) & (summary["quotazione"] == listing)
+                           & (summary["confronto"] == "fatto")]
+            for row in rows.to_dict("records"):
+                fee, less = _number(row["ter_pct"]), _number(row["differenza_annua_pct"])
+                results.append(_judge(
+                    {"etf": row["isin"], "ticker": listing, "months": int(row["mesi"]), "from": row["confronto_dal"],
+                     "to": row["confronto_al"], "annual_diff_pct": None if less is None else -less - (fee or 0.0),
+                     "tracking_error_pct": _number(row["tracking_error_pct"]),
+                     "correlation": _number(row["correlazione"]), "fee_pct": fee, "ok": None, "note": None}, v))
+        if results:
+            out[sid] = _note_the_passed(results)
     return out
 
 

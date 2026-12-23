@@ -118,6 +118,12 @@ max_tracking_error_pct = 1.5        # deviazione standard delle differenze mensi
 min_correlation = 0.95              # correlazione dei rendimenti mensili
 min_months = 12                     # con meno mesi in comune il confronto si mostra ma non si giudica
 
+# Le ricostruzioni europee e britanniche non hanno un ETF di controllo nel catalogo: le giudicano gli strumenti del
+# registro (config/etf.toml) con le stesse scadenze, con il confronto che la notte fa già per ogni strumento
+# (docs/DATA.md §14) e come commissione il TER letto da justETF, con la sua data (D62). F70 e F72 vengono dalle stesse
+# curve e non hanno un ETF delle loro scadenze.
+instrument_controls = { EZ_GOVT_1_3Y = ["IBCA.DE", "DBXP.DE"], UK_GILTS = ["IGLT.L", "VGOV.L"], UK_GILTS_1_3Y = ["IGLS.L"] }
+
 # Commissioni annue degli ETF di controllo, in %: pct, pagina dell'emittente (fonte) e giorno della lettura (letta_il).
 # Lette dalla sonda (controllo page_number) il 29/11/2026: iShares «Expense Ratio: Fees as stated in the prospectus»,
 # SPDR «Gross Expense Ratio». Quelle che la sonda non legge si inseriscono a mano (B13). Una commissione assente non ferma

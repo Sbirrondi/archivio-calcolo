@@ -108,9 +108,12 @@ def _gone_periods(spec, cand, log: pd.DataFrame, res) -> quality.Issue | None:
                          f"{missing[0].date().isoformat()}): lo storico resta, ma la fonte potrebbe averlo accorciato")
 
 
-def _validate(specs, logs: dict[str, pd.DataFrame], settings) -> dict:
-    """The comparisons of every reconstruction with its control ETFs, the ones «da rivedere» and their issues."""
+def _validate(specs, logs: dict[str, pd.DataFrame], settings, instruments: pd.DataFrame | None = None) -> dict:
+    """The comparisons of every reconstruction with its control ETFs, or with the instruments that judge it (tonight's
+    summary of the instruments, D62), the ones «da rivedere» and their issues."""
     validations = validation.validate_all(specs, logs, settings)
+    if instruments is not None:
+        validations.update(validation.from_instruments(instruments, settings))
     return {"validations": validations, "review": validation.under_review(validations),
             "issues": validation.review_issues(validations)}
 
@@ -526,7 +529,8 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
     # Validation of the reconstructions against their control ETFs (§9.4): a non-essential stage (D26).
     checked: dict = {}
     _attempt(h, "validazione delle ricostruzioni non eseguita",
-             lambda: checked.update(_validate(specs, logs, settings)))
+             lambda: checked.update(_validate(specs, logs, settings,
+                                              made["tables"].summary if "tables" in made else None)))
     validations, review = checked.get("validations", {}), checked.get("review", set())
     issues += checked.get("issues", [])
 

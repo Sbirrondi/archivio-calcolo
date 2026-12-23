@@ -131,6 +131,12 @@ series = "MSCI_USA_SC_VALUE_WEIGHTED"
 yahoo = "USSC.L"
 same_index = true
 
+[[etf]]  # State Street SPDR MSCI USA Small Cap Value Weighted UCITS ETF USD: F22, indice vicino
+isin = "IE00BSPLC413"
+series = "NASDAQ_US_SCV_TR"
+yahoo = "USSC.L"
+same_index = false
+
 [[etf]]  # Xtrackers MSCI USA Information Technology UCITS ETF 1D
 isin = "IE00BGQYRS42"
 series = "MSCI_USA_IT"
@@ -161,6 +167,90 @@ series = "MSCI_USA_CONS_DISCR"
 yahoo = "XUCD.L"
 same_index = false
 
+[[etf]]  # Xtrackers MSCI USA Communication Services UCITS ETF 1D
+isin = "IE00BNC1G707"
+series = "MSCI_USA_COMM_SERV"
+yahoo = "XUCM.L"
+same_index = false
+
+[[etf]]  # State Street SPDR S&P U.S. Communication Services Select Sector UCITS ETF USD
+isin = "IE00BFWFPX50"
+series = "MSCI_USA_COMM_SERV"
+yahoo = "SXLC.L"
+same_index = false
+
+[[etf]]  # iShares S&P 500 Communication Sector UCITS ETF USD (Acc)
+isin = "IE00BDDRF478"
+series = "MSCI_USA_COMM_SERV"
+yahoo = "IUCM.L"
+same_index = false
+
+[[etf]]  # State Street SPDR S&P U.S. Materials Select Sector UCITS ETF USD
+isin = "IE00BWBXM831"
+series = "MSCI_USA_MATERIALS"
+yahoo = "SXLB.L"
+same_index = false
+
+[[etf]]  # iShares S&P 500 Materials Sector UCITS ETF USD (Acc)
+isin = "IE00B4MKCJ84"
+series = "MSCI_USA_MATERIALS"
+yahoo = "IUMS.L"
+same_index = false
+
+[[etf]]  # Invesco US Real Estate Sector UCITS ETF
+isin = "IE00BYM8JD58"
+series = "MSCI_USA_REAL_ESTATE"
+yahoo = "XRES.L"
+same_index = false
+
+[[etf]]  # iShares US Property Yield UCITS ETF
+isin = "IE00B1FZSF77"
+series = "MSCI_USA_REIT"
+yahoo = "IDUP.L"
+same_index = false
+
+[[etf]]  # Invesco US Real Estate Sector UCITS ETF: F34, indice vicino
+isin = "IE00BYM8JD58"
+series = "MSCI_USA_REIT"
+yahoo = "XRES.L"
+same_index = false
+
+[[etf]]  # iShares US Property Yield UCITS ETF: F32, indice vicino
+isin = "IE00B1FZSF77"
+series = "MSCI_USA_REAL_ESTATE"
+yahoo = "IDUP.L"
+same_index = false
+
+[[etf]]  # iShares US Property Yield UCITS ETF: F18, indice vicino
+isin = "IE00B1FZSF77"
+series = "DJ_REIT_CAPPED_TR"
+yahoo = "IDUP.L"
+same_index = false
+
+[[etf]]  # Invesco US Real Estate Sector UCITS ETF: F18, indice vicino
+isin = "IE00BYM8JD58"
+series = "DJ_REIT_CAPPED_TR"
+yahoo = "XRES.L"
+same_index = false
+
+[[etf]]  # iShares MSCI USA UCITS ETF (Acc): F36, nessun ETF replica l'MSCI USA 500
+isin = "IE00B52SFT06"
+series = "MSCI_USA_500"
+yahoo = "CSUS.L"
+same_index = false
+
+[[etf]]  # Xtrackers MSCI USA UCITS ETF 1C
+isin = "IE00BJ0KDR00"
+series = "MSCI_USA_500"
+yahoo = "XD9U.L"
+same_index = false
+
+[[etf]]  # iShares Core S&P 500 UCITS ETF USD (Acc): F36, indice vicino
+isin = "IE00B5BMR087"
+series = "MSCI_USA_500"
+yahoo = "CSPX.L"
+same_index = false
+
 [[etf]]  # iShares Edge MSCI World Quality Factor UCITS ETF (Acc)
 isin = "IE00BP3QZ601"
 series = "MSCI_WORLD_QUALITY"
@@ -170,6 +260,18 @@ same_index = false
 [[etf]]  # Xtrackers MSCI World Quality UCITS ETF 1C
 isin = "IE00BL25JL35"
 series = "MSCI_WORLD_QUALITY"
+yahoo = "XDEQ.SW"
+same_index = false
+
+[[etf]]  # iShares Edge MSCI World Quality Factor UCITS ETF (Acc): F51, senza i mercati emergenti
+isin = "IE00BP3QZ601"
+series = "MSCI_ACWI_QUALITY"
+yahoo = "IWQU.L"
+same_index = false
+
+[[etf]]  # Xtrackers MSCI World Quality UCITS ETF 1C: F51, senza i mercati emergenti
+isin = "IE00BL25JL35"
+series = "MSCI_ACWI_QUALITY"
 yahoo = "XDEQ.SW"
 same_index = false
 
@@ -238,6 +340,12 @@ isin = "LU0846194776"
 series = "MSCI_EMU"
 yahoo = "XD5E.DE"
 same_index = true
+
+[[etf]]  # UBS Factor MSCI EMU Quality Screened UCITS ETF EUR dis
+isin = "LU1215451524"
+series = "MSCI_EMU_QUALITY"
+yahoo = "UIM2.DE"
+same_index = false
 
 [[etf]]  # iShares MSCI UK UCITS ETF (Acc)
 isin = "IE00B539F030"
@@ -395,6 +503,18 @@ series = "TIPS_7_10Y"
 yahoo = "IDTP.L"
 same_index = false
 
+[[etf]]  # iShares USD TIPS 0-5 UCITS ETF USD (Dist)
+isin = "IE00BDQYWQ65"
+series = "TIPS_1_5Y"
+yahoo = "TIP5.L"
+same_index = false
+
+[[etf]]  # iShares USD TIPS 0-5 UCITS ETF USD (Acc)
+isin = "IE000JXFRNI0"
+series = "TIPS_1_5Y"
+yahoo = "TI5A.AS"
+same_index = false
+
 [[etf]]  # iShares USD Corporate Bond UCITS ETF (Dist)
 isin = "IE0032895942"
 series = "US_IG_CORP"
@@ -449,6 +569,12 @@ series = "EZ_GOVT_7_10Y"
 yahoo = "IBCM.DE"
 same_index = false
 
+[[etf]]  # Amundi Prime Euro Government Bond 0-1Y UCITS ETF Acc
+isin = "LU2233156582"
+series = "EZ_GOVT_0_1Y"
+yahoo = "PRAB.DE"
+same_index = true
+
 [[etf]]  # iShares Euro Inflation Linked Government Bond UCITS ETF
 isin = "IE00B0M62X26"
 series = "EZ_IL_GOVT"
@@ -471,6 +597,36 @@ same_index = false
 isin = "IE00B4WXJK79"
 series = "UK_GILTS_1_3Y"
 yahoo = "IGLS.L"
+same_index = false
+
+[[etf]]  # L&G UK Gilt 0-5 Year UCITS ETF
+isin = "IE00BLRPQK69"
+series = "UK_GILTS_1_3Y"
+yahoo = "UKG5.L"
+same_index = false
+
+[[etf]]  # iShares Core UK Gilts UCITS ETF: F72, tutte le scadenze
+isin = "IE00B1FZSB30"
+series = "UK_GILTS_7_10Y"
+yahoo = "IGLT.L"
+same_index = false
+
+[[etf]]  # Vanguard U.K. Gilt UCITS ETF (GBP) Distributing: F72, tutte le scadenze
+isin = "IE00B42WWV65"
+series = "UK_GILTS_7_10Y"
+yahoo = "VGOV.L"
+same_index = false
+
+[[etf]]  # Xtrackers II GBP Overnight Rate Swap UCITS ETF 1D: F70, tasso SONIA
+isin = "LU0321464652"
+series = "UK_GILTS_0_1Y"
+yahoo = "XSTR.L"
+same_index = false
+
+[[etf]]  # Amundi Smart Overnight Return UCITS ETF GBP Hedged Acc: F70, tasso SONIA
+isin = "LU1230136894"
+series = "UK_GILTS_0_1Y"
+yahoo = "CSH2.L"
 same_index = false
 
 [[etf]]  # iShares GBP Index-Linked Gilts UCITS ETF
@@ -513,4 +669,10 @@ same_index = false
 isin = "IE00B00FV011"
 series = "GBP_IG_CORP"
 yahoo = "SLXX.L"
+same_index = false
+
+[[etf]]  # iMGP DBi Managed Futures Fund R USD UCITS ETF: F14, replica dei fondi trend following
+isin = "LU2951555585"
+series = "SG_TREND"
+yahoo = "DBMF.PA"
 same_index = false
