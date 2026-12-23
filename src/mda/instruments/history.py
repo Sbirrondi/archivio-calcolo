@@ -8,6 +8,7 @@ run writes them in strumenti/esclusi.parquet; the summary, the app and the expor
 from __future__ import annotations
 
 import math
+from datetime import date
 from pathlib import Path
 from statistics import median
 
@@ -23,17 +24,17 @@ EXCLUDED_FILE = "esclusi.parquet"
 CLOSE, DISTRIBUTION = "chiusura", "distribuzione"
 
 
-def read(root: Path, isin: str) -> tuple[pd.Series, pd.Series]:
-    """Every close and every distribution of the logs, as known today."""
+def read(root: Path, isin: str, known_on: date | None = None) -> tuple[pd.Series, pd.Series]:
+    """Every close and every distribution of the logs, as known today or on a day."""
     root = Path(root)
-    closes = as_of(store.read_log(root / PRICES_DIR / f"{isin}.parquet"), None).astype("float64")
-    paid = as_of(store.read_log(root / DIST_DIR / f"{isin}.parquet"), None).astype("float64")
+    closes = as_of(store.read_log(root / PRICES_DIR / f"{isin}.parquet"), known_on).astype("float64")
+    paid = as_of(store.read_log(root / DIST_DIR / f"{isin}.parquet"), known_on).astype("float64")
     return closes, paid
 
 
-def shown(root: Path, isin: str) -> tuple[pd.Series, pd.Series]:
+def shown(root: Path, isin: str, known_on: date | None = None) -> tuple[pd.Series, pd.Series]:
     """The closes and the distributions without the values wrong at the source, as last night's run found them."""
-    closes, paid = read(root, isin)
+    closes, paid = read(root, isin, known_on)
     path = Path(root) / EXCLUDED_FILE
     if not path.exists():                                    # an archive written before D55
         return closes, paid

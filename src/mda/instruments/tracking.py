@@ -30,15 +30,25 @@ def total_return(closes: pd.Series, distributions: pd.Series | None) -> pd.Serie
     return closes.iloc[0] * growth.cumprod()
 
 
+def traded(closes: pd.Series) -> pd.Series:
+    """The closes of the days with trades: on the others the source repeats the last close."""
+    closes = closes.sort_index()
+    return closes[closes.diff().ne(0)]
+
+
 def compare(instrument: pd.Series, series: pd.Series) -> dict:
-    """mesi, dal, al (the common days), rendimento_annuo_strumento_pct, rendimento_annuo_indice_pct,
-    differenza_annua_pct, tracking_error_pct, correlazione; the numbers need at least two monthly returns. On a day
-    without trades the source repeats the last close: those days are left out for both."""
-    instrument = instrument.sort_index()
-    instrument = instrument[instrument.diff().ne(0)]
-    both = pd.concat({"strumento": instrument.astype("float64"), "indice": series.astype("float64")}, axis=1,
+    """The numbers (see `numbers`) of an instrument against its series on the days they both have; the days without
+    trades are left out for both."""
+    both = pd.concat({"strumento": traded(instrument).astype("float64"), "indice": series.astype("float64")}, axis=1,
                      join="inner").dropna().sort_index()
     both.index = pd.DatetimeIndex(both.index)
+    return numbers(both)
+
+
+def numbers(both: pd.DataFrame) -> dict:
+    """mesi, dal, al (the common days), rendimento_annuo_strumento_pct, rendimento_annuo_indice_pct,
+    differenza_annua_pct, tracking_error_pct, correlazione of the columns strumento and indice, one row per common
+    day; the numbers need at least two monthly returns."""
     ends = both.groupby(both.index.to_period("M")).tail(1)
     r = ends.pct_change().dropna()
     n = int(len(r))

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -35,6 +36,15 @@ def read_profile(root: Path) -> dict[str, dict[str, str]]:
     return current_profile(normalize_profile(pd.read_parquet(path))) if path.exists() else {}
 
 
+@dataclass(frozen=True)
+class Listing:
+    """The listing whose prices the archive keeps: its closes, the distributions per share on their ex-day and its
+    total return (the distributions reinvested)."""
+    closes: pd.Series
+    paid: pd.Series
+    total: pd.Series
+
+
 def _reinvested(closes: pd.Series, paid: pd.Series) -> pd.Series:
     """The total return, for a fund that distributes from the first distribution known: before it the source has the
     closes and not what the fund paid (no European listing has any before 2013), and the return would be too low."""
@@ -43,6 +53,25 @@ def _reinvested(closes: pd.Series, paid: pd.Series) -> pd.Series:
 
 def _unique(isins) -> list[str]:
     return list(dict.fromkeys(isins))
+
+
+def _between(s: pd.Series, start: date | None, end: date | None) -> pd.Series:
+    if s.empty:                          # a fund that pays nothing: no days to compare
+        return s
+    if start is not None:
+        s = s[s.index >= pd.Timestamp(start)]
+    return s if end is None else s[s.index <= pd.Timestamp(end)]
+
+
+def read(root: Path, isins, *, start: date | None = None, end: date | None = None,
+         known_on: date | None = None) -> dict[str, Listing]:
+    """Each listing once: the values of today, or as known on a day, in the days from start to end. The total return
+    is the one of the whole history: a shorter period cuts it, it does not begin again."""
+    out = {}
+    for isin in _unique(isins):
+        closes, paid = shown(root, isin, known_on)
+        out[isin] = Listing(*(_between(s, start, end) for s in (closes, paid, _reinvested(closes, paid))))
+    return out
 
 
 def _float(text) -> float | None:
@@ -76,21 +105,19 @@ def _is_source(inst: Instrument, spec) -> bool:
 
 
 def build(instruments: list[Instrument], specs, root: Path, currents: dict[str, pd.Series], *, texts: dict,
-          min_months: int) -> pd.DataFrame:
+          min_months: int, quotes: dict[str, Listing] | None = None) -> pd.DataFrame:
     """One row per row of the register (COLUMNS). confronto says whether the comparison with the series was made
-    («fatto») or why not; its numbers are there only when it was made."""
+    («fatto») or why not; its numbers are there only when it was made. `quotes`: the listings already read."""
     by_id = {s.id: s for s in specs}
     words = texts.get("strumenti", {})
     values, exchanges = words.get("valori", {}), words.get("borse", {})
     profile = read_profile(root)
-    histories: dict[str, tuple[pd.Series, pd.Series]] = {}
+    quotes = read(root, [i.isin for i in instruments]) if quotes is None else quotes
     rows = []
     for inst in instruments:
         spec = by_id.get(inst.series)
         p = profile.get(inst.isin, {})
-        if inst.isin not in histories:
-            histories[inst.isin] = shown(root, inst.isin)
-        closes, paid = histories[inst.isin]
+        closes, paid = quotes[inst.isin].closes, quotes[inst.isin].paid
         currency = p.get("yahoo_valuta")
         venue = exchanges.get(p.get("yahoo_borsa"), p.get("yahoo_borsa"))
         row = {"voce": ", ".join(spec.items) if spec else "", "serie": inst.series,
@@ -117,7 +144,7 @@ def build(instruments: list[Instrument], specs, root: Path, currents: dict[str, 
         elif (currency or "").upper() != spec.currency.upper():
             row["confronto"] = f"valuta diversa ({currency or 'non nota'})"
         else:
-            result = tracking.compare(_reinvested(closes, paid), series)
+            result = tracking.compare(quotes[inst.isin].total, series)
             row.update({"confronto_dal": result["dal"], "confronto_al": result["al"], "mesi": result["mesi"]})
             if result["mesi"] < min_months:
                 row["confronto"] = f"storia breve ({_months(result['mesi'])})"
@@ -145,41 +172,33 @@ def listings(root: Path, isins) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["isin", "borsa", "valuta", "ticker"])
 
 
-def prices(root: Path, isins) -> pd.DataFrame:
-    """The closes of the listings, one column per ISIN, one row per day of any of them."""
-    isins = _unique(isins)
-    cols = {isin: shown(root, isin)[0] for isin in isins}
+def _wide(cols: dict[str, pd.Series]) -> pd.DataFrame:
+    """One column per ISIN, one row per day of any of them."""
     wide = pd.concat(cols, axis=1, sort=True) if cols else pd.DataFrame()
-    wide = wide.reindex(columns=isins)
+    wide = wide.reindex(columns=list(cols))
     wide.index = pd.DatetimeIndex(wide.index, name="data")
-    return wide.reset_index()[["data", *isins]]
+    return wide.reset_index()[["data", *cols]]
 
 
-def distributions(root: Path, isins) -> pd.DataFrame:
+def prices(quotes: dict[str, Listing]) -> pd.DataFrame:
+    """The closes of the listings, one column per ISIN."""
+    return _wide({isin: q.closes for isin, q in quotes.items()})
+
+
+def total_returns(quotes: dict[str, Listing]) -> pd.DataFrame:
+    """The closes with the distributions reinvested, one column per ISIN: what a series of total return is compared
+    with."""
+    return _wide({isin: q.total for isin, q in quotes.items()})
+
+
+def distributions(quotes: dict[str, Listing]) -> pd.DataFrame:
     """The distributions per share on their ex-day: isin, data, importo."""
-    frames = []
-    for isin in _unique(isins):
-        paid = shown(root, isin)[1]
-        if len(paid):
-            frames.append(pd.DataFrame({"isin": isin, "data": pd.DatetimeIndex(paid.index), "importo": paid.to_numpy()}))
+    frames = [pd.DataFrame({"isin": isin, "data": pd.DatetimeIndex(q.paid.index), "importo": q.paid.to_numpy()})
+              for isin, q in quotes.items() if len(q.paid)]
     if not frames:
         return pd.DataFrame({"isin": pd.Series(dtype="object"), "data": pd.Series(dtype="datetime64[ns]"),
                              "importo": pd.Series(dtype="float64")})
     return pd.concat(frames, ignore_index=True)
-
-
-def rebased(root: Path, isin: str, series: pd.Series) -> pd.DataFrame:
-    """The instrument's total return and its series over their common days, both 100 on the first: data, strumento,
-    indice (empty without common days)."""
-    closes, paid = shown(root, isin)
-    both = pd.concat({"strumento": _reinvested(closes, paid), "indice": series.astype("float64")}, axis=1,
-                     join="inner").dropna().sort_index()
-    if both.empty:
-        return pd.DataFrame({"data": pd.Series(dtype="datetime64[ns]"), "strumento": pd.Series(dtype="float64"),
-                             "indice": pd.Series(dtype="float64")})
-    both = 100.0 * both / both.iloc[0]
-    both.index = pd.DatetimeIndex(both.index, name="data")
-    return both.reset_index()[["data", "strumento", "indice"]]
 
 
 @dataclass(frozen=True)
@@ -188,11 +207,15 @@ class Tables:
     summary: pd.DataFrame          # build()
     listings: pd.DataFrame         # listings()
     prices: pd.DataFrame           # prices()
+    total_returns: pd.DataFrame    # total_returns()
     distributions: pd.DataFrame    # distributions()
 
 
 def tables(instruments: list[Instrument], specs, root: Path, currents: dict[str, pd.Series], *, texts: dict,
-           min_months: int) -> Tables:
-    s = build(instruments, specs, root, currents, texts=texts, min_months=min_months)
-    isins = _unique(s["isin"])
-    return Tables(s, listings(root, isins), prices(root, isins), distributions(root, isins))
+           min_months: int, start: date | None = None, end: date | None = None,
+           known_on: date | None = None) -> Tables:
+    """The tables of these rows of the register, in a period and with the values of today or as known on a day
+    (`currents` must be known on the same day); the profile is always today's."""
+    quotes = read(root, [i.isin for i in instruments], start=start, end=end, known_on=known_on)
+    s = build(instruments, specs, root, currents, texts=texts, min_months=min_months, quotes=quotes)
+    return Tables(s, listings(root, quotes), prices(quotes), total_returns(quotes), distributions(quotes))

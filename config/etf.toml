@@ -525,19 +525,19 @@ same_index = false
 
 [[etf]]  # iShares Core Euro Government Bond UCITS ETF (Dist)
 isin = "IE00B4WXJJ64"
-series = "EZ_GOVT"
+series = "EZ_GOVT_XGLE"
 yahoo = "EUNH.DE"
 same_index = false
 
 [[etf]]  # Vanguard EUR Eurozone Government Bond UCITS ETF Accumulating
 isin = "IE00BH04GL39"
-series = "EZ_GOVT"
+series = "EZ_GOVT_XGLE"
 yahoo = "VGEA.DE"
 same_index = false
 
 [[etf]]  # Xtrackers II Eurozone Government Bond UCITS ETF 1C
 isin = "LU0290355717"
-series = "EZ_GOVT"
+series = "EZ_GOVT_XGLE"
 yahoo = "XGLE.DE"
 same_index = false
 

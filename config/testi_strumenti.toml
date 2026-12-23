@@ -7,9 +7,10 @@ leggimi = [
   "Anagrafica da justETF (nome, emittente, ISIN, indice replicato, data di lancio, TER, replica, politica dei proventi, copertura valutaria, domicilio, tutte le quotazioni); prezzi di chiusura e distribuzioni da Yahoo Finance, per la quotazione indicata nella colonna Quotazione.",
   "Indice replicato: quando non è lo stesso indice della serie, la colonna Stesso indice della serie dice No (indice vicino).",
   "Confronto con la serie: rendimento totale dello strumento (chiusure con le distribuzioni reinvestite alla data di stacco) contro la serie dell'archivio, sull'ultimo giorno comune di ogni mese, nella stessa valuta. Differenza annua = rendimento annuo dello strumento meno quello della serie; tracking error = deviazione standard delle differenze mensili per la radice di 12.",
+  "Le borse europee chiudono prima di Wall Street: contro un indice con titoli americani una parte del tracking error viene dagli orari, non dal fondo.",
   "Il confronto non si fa quando lo strumento è la fonte della serie, quando la valuta di negoziazione è diversa da quella della serie o quando la storia comune è più breve di un anno.",
   "Il NAV non è nell'archivio: nessuna fonte gratuita lo pubblica in modo affidabile per tutti gli strumenti; il confronto usa i prezzi di chiusura.",
-  "Fogli: Strumenti (uno per riga del registro), Quotazioni (tutte le quotazioni di ogni strumento), Prezzi (chiusure, una colonna per strumento), Distribuzioni (proventi per quota alla data di stacco).",
+  "Fogli: Strumenti (uno per riga del registro), Quotazioni (tutte le quotazioni di ogni strumento), Prezzi (chiusure, una colonna per strumento), Rendimento totale (chiusure con le distribuzioni reinvestite: è la serie da confrontare con l'indice; per uno strumento a distribuzione comincia dalla prima distribuzione nota), Distribuzioni (proventi per quota alla data di stacco).",
 ]
 
 [strumenti.colonne]

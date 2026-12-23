@@ -142,7 +142,7 @@ BIL = { pct = 0.1352, fonte = "https://www.ssga.com/us/en/intermediary/etfs/spdr
 # rappresentata dalla sua serie; le voci senza dati propri dai sostituti qui sotto; dopo ogni voce le serie
 # aggiuntive che ne allungano la storia o ne danno una variante. Testi in docs/consegna/testi.toml.
 substitutes = { F14 = ["AQR_TSMOM", "ETF_DBMF"] }
-extras = { F06 = ["US_IG_ICE"], F16 = ["US_HY_FUND", "US_HY_ICE"], F61 = ["EZ_GOVT_XGLE"], F65 = ["EUR_IG_D5BG"], F66 = ["EUR_HY_ICE"], F17 = ["UST_20PLUS_SYN"], F68 = ["EZ_GOVT_0_1Y_SYN"], F22 = ["NASDAQ_US_SCV_NTR"], F32 = ["MSCI_US_REIT"], M02 = ["EFFR_D"], M13 = ["ISM_PMI_STORICO"], M14 = ["OECD_CLI_US"], M29 = ["EC_INDUSTRY_CONF_EA"], M30 = ["EC_SERVICES_CONF_EA"], M31 = ["OECD_BCI_UK"], M35 = ["EONIA"], M38 = ["BUND_2Y_CURVA"], M39 = ["BUND_10Y_CURVA"], M43 = ["EUR_HY_OAS_STORICO"] }
+extras = { F06 = ["US_IG_ICE"], F16 = ["US_HY_FUND", "US_HY_ICE"], F61 = ["EZ_GOVT"], F65 = ["EUR_IG_D5BG"], F66 = ["EUR_HY_ICE"], F17 = ["UST_20PLUS_SYN"], F68 = ["EZ_GOVT_0_1Y_SYN"], F22 = ["NASDAQ_US_SCV_NTR"], F32 = ["MSCI_US_REIT"], M02 = ["EFFR_D"], M13 = ["ISM_PMI_STORICO"], M14 = ["OECD_CLI_US"], M29 = ["EC_INDUSTRY_CONF_EA"], M30 = ["EC_SERVICES_CONF_EA"], M31 = ["OECD_BCI_UK"], M35 = ["EONIA"], M38 = ["BUND_2Y_CURVA"], M39 = ["BUND_10Y_CURVA"], M43 = ["EUR_HY_OAS_STORICO"] }
 file_name = "Archivio_dati_storici"
 release_pit_modes = ["alfred", "derivata", "vintage_fonte"]   # serie con le date di pubblicazione vere
 
@@ -156,6 +156,10 @@ chart_default_years = 10       # periodo iniziale dei grafici della pagina Serie
 last_values = 12              # pagina Serie: gli ultimi valori in tabella
 pit_years = 5                 # pagina Point-in-time: anni mostrati prima della data «come noto al»
 pit_default_years = 1         # pagina Point-in-time: la data proposta è l'ultimo aggiornamento meno questi anni
+instruments_first = "MSCI_WORLD"   # pagina Strumenti: l'indice con cui si apre
+chart_instruments = 6         # grafico della pagina Strumenti: al massimo tanti strumenti (i colori ben distinti sono sei)
+chart_indices = 3             # e tanti indici (tre tratti: continuo, tratteggiato, punteggiato)
+chart_rate_days = 7           # e un cambio della BCE vale al massimo per tanti giorni dopo la sua data
 # Serie che l'archivio raccoglie ma l'app pubblica non mostra, per la licenza della fonte, ognuna con quella che ne
 # prende il posto (D63). Con withheld = {} l'app mostra tutto. I testi delle colonne al loro posto sono in
 # docs/consegna/testi.toml, [al_posto.<voce>].

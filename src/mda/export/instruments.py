@@ -1,6 +1,7 @@
 """strumenti.xlsx and the strumenti/ files of csv.zip (phase 5f): the summary of the instruments (one row per row of
-the register), every listing, the closes and the distributions. The words come from config/testi_strumenti.toml
-[strumenti]; written in openpyxl's write-only mode like dati_storici.xlsx."""
+the register), every listing, the closes, the total return and the distributions. The words come from
+config/testi_strumenti.toml [strumenti]; written in openpyxl's write-only mode like dati_storici.xlsx. The app puts the
+same sheets in the workbook of the series (add_sheets)."""
 from __future__ import annotations
 
 import io
@@ -13,7 +14,7 @@ from openpyxl.styles import Font
 
 from mda.instruments.summary import COLUMNS, Tables
 
-SHEETS = ["Leggimi", "Strumenti", "Quotazioni", "Prezzi", "Distribuzioni"]
+SHEETS = ["Strumenti", "Quotazioni", "Prezzi", "Rendimento totale", "Distribuzioni"]
 DATE_COLUMNS = ("data_lancio", "prezzi_dal", "prezzi_al", "confronto_dal", "confronto_al")
 FORMATS = {"ter_pct": "0.00", "rendimento_annuo_strumento_pct": "0.00", "rendimento_annuo_indice_pct": "0.00",
            "differenza_annua_pct": "0.00", "tracking_error_pct": "0.00", "correlazione": "0.000"}
@@ -21,6 +22,7 @@ DATE_FORMAT = "dd/mm/yyyy"
 BOLD = Font(bold=True)
 CSV_README = ("strumenti/: strumenti.csv (uno per riga del registro: anagrafica, quotazione e confronto con la serie), "
               "quotazioni.csv (tutte le quotazioni di ogni strumento), prezzi.csv (chiusure, una colonna per ISIN), "
+              "rendimento_totale.csv (chiusure con le distribuzioni reinvestite, una colonna per ISIN), "
               "distribuzioni.csv (proventi per quota alla data di stacco). strumenti.xlsx descrive le colonne.")
 
 
@@ -60,18 +62,20 @@ def _cell(ws, column: str, value):
     return int(value) if float(value).is_integer() and column in ("prezzi", "distribuzioni", "mesi") else value
 
 
-def xlsx(t: Tables, path: Path, *, generated_at: str, texts: dict) -> None:
-    words = texts.get("strumenti", {})
-    labels = words.get("colonne", {})
+def title(texts: dict) -> str:
+    return texts.get("strumenti", {}).get("titolo", "Strumenti operativi")
+
+
+def readme_lines(texts: dict) -> list[str]:
+    """What the sheets hold, in words."""
+    return list(texts.get("strumenti", {}).get("leggimi", []))
+
+
+def add_sheets(wb, t: Tables, texts: dict) -> None:
+    """The five sheets of the instruments (SHEETS), at the end of a write-only workbook."""
+    labels = texts.get("strumenti", {}).get("colonne", {})
     names = dict(zip(t.summary["isin"], t.summary["nome"]))
     listing = {r.isin: (r.quotazione, r.valuta_quotazione) for r in t.summary.itertuples(index=False)}
-    wb = Workbook(write_only=True)
-
-    ws = wb.create_sheet("Leggimi")
-    ws.column_dimensions["A"].width = 120
-    ws.append([_bold(ws, words.get("titolo", "Strumenti operativi"))])
-    for line in ["", f"Generato il: {generated_at}", "", *words.get("leggimi", [])]:
-        ws.append([line])
 
     ws = wb.create_sheet("Strumenti")
     ws.freeze_panes = "A2"
@@ -85,16 +89,17 @@ def xlsx(t: Tables, path: Path, *, generated_at: str, texts: dict) -> None:
     for r in t.listings.itertuples(index=False):
         ws.append([r.isin, names.get(r.isin), r.borsa, r.valuta, None if _missing(r.ticker) else r.ticker])
 
-    ws = wb.create_sheet("Prezzi")
-    ws.freeze_panes = "B4"
-    ws.column_dimensions["A"].width = 12
-    isins = [c for c in t.prices.columns if c != "data"]
-    ws.append([_bold(ws, "ISIN")] + [_bold(ws, i) for i in isins])
-    ws.append([_bold(ws, "Strumento")] + [names.get(i) for i in isins])
-    ws.append([_bold(ws, "Quotazione")] + [f"{listing[i][0]} ({listing[i][1]})" if i in listing else None
-                                           for i in isins])
-    for row in t.prices.itertuples(index=False):
-        ws.append([_date(ws, row[0])] + [None if _missing(v) else float(v) for v in row[1:]])
+    for title, table in (("Prezzi", t.prices), ("Rendimento totale", t.total_returns)):
+        ws = wb.create_sheet(title)
+        ws.freeze_panes = "B4"
+        ws.column_dimensions["A"].width = 12
+        isins = [c for c in table.columns if c != "data"]
+        ws.append([_bold(ws, "ISIN")] + [_bold(ws, i) for i in isins])
+        ws.append([_bold(ws, "Strumento")] + [names.get(i) for i in isins])
+        ws.append([_bold(ws, "Quotazione")] + [f"{listing[i][0]} ({listing[i][1]})" if i in listing else None
+                                               for i in isins])
+        for row in table.itertuples(index=False):
+            ws.append([_date(ws, row[0])] + [None if _missing(v) else float(v) for v in row[1:]])
 
     ws = wb.create_sheet("Distribuzioni")
     ws.freeze_panes = "A2"
@@ -102,6 +107,16 @@ def xlsx(t: Tables, path: Path, *, generated_at: str, texts: dict) -> None:
     for r in t.distributions.itertuples(index=False):
         ws.append([r.isin, names.get(r.isin), _date(ws, r.data), float(r.importo), listing.get(r.isin, (None, None))[1]])
 
+
+def xlsx(t: Tables, path: Path, *, generated_at: str, texts: dict, notes: tuple[str, ...] = ()) -> None:
+    """The workbook of the instruments alone; `notes` go under the date of the file (its period)."""
+    wb = Workbook(write_only=True)
+    ws = wb.create_sheet("Leggimi")
+    ws.column_dimensions["A"].width = 120
+    ws.append([_bold(ws, title(texts))])
+    for line in ["", f"Generato il: {generated_at}", *notes, "", *readme_lines(texts)]:
+        ws.append([line])
+    add_sheets(wb, t, texts)
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
 
@@ -120,9 +135,9 @@ def csv_files(t: Tables) -> dict[str, bytes]:
     """The strumenti/ files of csv.zip: UTF-8, comma separator, decimal point, ISO dates."""
     summary = t.summary[COLUMNS].copy()
     summary["stesso_indice"] = summary["stesso_indice"].map(lambda v: None if _missing(v) else "sì" if v else "no")
-    prices = t.prices.copy()
-    prices["data"] = _iso(prices["data"]).to_numpy()
-    dist = t.distributions.copy()
-    dist["data"] = _iso(dist["data"]).to_numpy()
+
+    def dated(table: pd.DataFrame) -> bytes:
+        return _csv(table.assign(data=_iso(table["data"]).to_numpy()))
     return {"strumenti/strumenti.csv": _csv(summary), "strumenti/quotazioni.csv": _csv(t.listings),
-            "strumenti/prezzi.csv": _csv(prices), "strumenti/distribuzioni.csv": _csv(dist)}
+            "strumenti/prezzi.csv": dated(t.prices), "strumenti/rendimento_totale.csv": dated(t.total_returns),
+            "strumenti/distribuzioni.csv": dated(t.distributions)}

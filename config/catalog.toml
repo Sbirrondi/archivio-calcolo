@@ -2660,7 +2660,7 @@ note = "Proxy: ETF iShares iBoxx $ High Yield Corporate Bond (HYG), la stessa fo
   code = "BAMLHYH0A0HYM2TRIV"
 
 [[series]]
-id = "EZ_GOVT"
+id = "EZ_GOVT_XGLE"
 items = ["F61"]
 name = "Titoli di Stato dell'area euro, tutte le scadenze"
 group = "finanziaria"
@@ -2677,19 +2677,18 @@ release_lag_days = 1
 max_age_days = 5
 expected_type = "P"
 phase = 5
-note = "Proxy: ETF iShares Core € Govt Bond (EUNH), rendimento totale. L'indice MSCI non è scaricabile gratis"
-exclude = [{ dal = 2008-01-01, al = 2013-06-25, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
+note = "Proxy: ETF Xtrackers II Eurozone Government Bond (XGLE), ad accumulazione: il prezzo è già un rendimento totale, dal 02/01/2008 (sonda del 23/12/2026). Colonna principale di F61 (B28, D64). L'indice MSCI non è scaricabile gratis"
   [[series.candidates]]
   source = "yahoo"
-  code = "EUNH.DE"
+  code = "XGLE.DE"
   options = { kind = "etf" }
 
 [[series]]
-id = "EZ_GOVT_XGLE"
-name = "Xtrackers II Eurozone Government Bond UCITS ETF 1C (XGLE), rendimento totale"
+id = "EZ_GOVT"
+name = "iShares Core € Govt Bond UCITS ETF (EUNH), rendimento totale"
 group = "controllo"
 role = "estensione"
-of = "EZ_GOVT"
+of = "EZ_GOVT_XGLE"
 frequency = "D"
 unit = "indice (base 100)"
 currency = "EUR"
@@ -2702,10 +2701,11 @@ release_lag_days = 1
 max_age_days = 5
 expected_type = "P"
 phase = 5
-note = "ETF ad accumulazione: il prezzo è già un rendimento totale, dal 02/01/2008 (sonda del 23/12/2026). Colonna separata da F61"
+note = "ETF a distribuzione: prezzi e distribuzioni di Yahoo, dal 2013. Colonna separata da F61 (D64)"
+exclude = [{ dal = 2008-01-01, al = 2013-06-25, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
   [[series.candidates]]
   source = "yahoo"
-  code = "XGLE.DE"
+  code = "EUNH.DE"
   options = { kind = "etf" }
 
 [[series]]
