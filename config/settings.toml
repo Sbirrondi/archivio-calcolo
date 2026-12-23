@@ -35,6 +35,7 @@ old_revision_years = 5              # revisioni più vecchie di così sono anoma
 
 [probe]
 pause_seconds = 0.5                 # pausa tra le richieste della sonda a Wayback, DBnomics e pagine web
+pdf_pause_seconds = 3               # controllo pdf_text: pausa prima di ogni PDF (l'archivio del web rifiuta chi va troppo in fretta)
 sample_text_bytes = 200000
 sample_binary_max_bytes = 10000000
 old_vintage_date = "2026-03-31"     # vintage FRED precedente alla finestra di 3 anni dell'ICE (§15)

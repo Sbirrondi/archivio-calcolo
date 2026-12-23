@@ -108,6 +108,8 @@ def plan_checks(specs: list[SeriesSpec], extra: dict) -> list[tuple[str, dict]]:
         add("file_sample", {"url": url})
     for url in extra.get("whole_sample", []):
         add("whole_sample", {"url": url})
+    for url in extra.get("pdf_text", []):
+        add("pdf_text", {"url": url})
     for url in extra.get("zip_listing", []):
         add("zip_listing", {"url": url})
     for series_id in extra.get("series_fetch", []):

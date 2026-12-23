@@ -22,7 +22,7 @@ from mda.config import Candidate, Settings, load_catalog
 from mda.http import BROWSER_UA, get, redact
 from mda.instruments import justetf
 from mda.model import FetchFailure, RunContext
-from mda.sources import FETCHERS, fred, msci, synth, yahoo
+from mda.sources import FETCHERS, fred, msci, pmi, synth, yahoo
 
 FRED_BASE = "https://api.stlouisfed.org/fred"
 ALL_REALTIME = {"realtime_start": "1776-07-04", "realtime_end": "9999-12-31"}
@@ -398,6 +398,26 @@ def _file_sample(url: str, ctx: ProbeContext, *, whole: bool) -> ProbeResult:
         r.rows = int(len(table))
         r.first, r.last = _date_span(table)
     r.ok = True
+    return r
+
+
+@_safe("pdf_text")
+def pdf_text(url: str, ctx: ProbeContext) -> ProbeResult:
+    """The text of a PDF, as the readers of the press releases see it (one text file, every page)."""
+    r = ProbeResult("pdf_text", url)
+    ctx.sleep(ctx.settings.probe.pdf_pause_seconds)
+    resp = _get(ctx, url, headers=BROWSER_UA)
+    r.status = resp.status_code
+    if resp.status_code != 200:
+        r.error = f"HTTP {resp.status_code}"
+        return r
+    text = pmi.pdf_text(resp.content)
+    ctx.samples_dir.mkdir(parents=True, exist_ok=True)
+    name = f"{_slug(url)}.txt"
+    (ctx.samples_dir / name).write_text(text, encoding="utf-8")
+    r.sample = f"{ctx.samples_dir.name}/{name}"
+    r.detail = {"bytes": len(resp.content), "caratteri": len(text)}
+    r.ok = bool(text.strip())
     return r
 
 
