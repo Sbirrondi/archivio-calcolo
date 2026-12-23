@@ -1,0 +1,8 @@
+# Sonda della fase 5f (23/12/2026): iShares USD TIPS 0-5 (Dist), IE00BDQYWQ65. Sulla quotazione di Londra in dollari
+# (TIP5.L) Yahoo dà in sterline una parte delle distribuzioni: qui si guarda la quotazione svizzera in dollari, con le
+# risposte intere (chiusure e distribuzioni).
+
+whole_sample = [
+  "https://query2.finance.yahoo.com/v8/finance/chart/TIP5.SW?period1=1483228800&period2=1798761600&interval=1d&events=div%2Csplits",
+  "https://query2.finance.yahoo.com/v8/finance/chart/TIP5.L?period1=1483228800&period2=1798761600&interval=1d&events=div%2Csplits",
+]
