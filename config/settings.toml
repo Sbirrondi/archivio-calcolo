@@ -1,0 +1,149 @@
+# Parametri dell'archivio (design §7-§11). I valori fissati dal design sono indicati; gli altri sono scelte di Claude.
+
+[archive]
+release_tag = "archivio"            # Release che si aggiorna ogni notte (§10.1)
+snapshot_prefix = "archivio-"       # fotografie mensili immutabili: archivio-AAAA-MM (§10.1)
+repo = "Sbirrondi/market-data-archive"
+value_rtol = 1e-9                   # tolleranza relativa per valori numerici JSON e serie calcolate (§7.1)
+max_rows_per_series = 2000000       # oltre: politica prima_pubblicazione (§7.5)
+
+[fred]
+overlap_days = 7                    # margine dello scarico incrementale dei vintage (§8)
+full_every_days = 28                # scarico completo di controllo: una volta al mese (§8)
+page_size = 100000                  # righe massime per richiesta dell'API FRED
+pause_seconds = 0.6                 # sotto il limite di circa 120 richieste al minuto
+max_vintages_per_request = 2000     # limite non documentato di FRED: oltre si scarica a blocchi di vintage
+
+[market]
+recent_days = 10                    # giorni scaricati ogni notte da Yahoo e MSCI (§8)
+full_every_days = 7                 # storia intera di controllo: una volta alla settimana (§7.3, §8)
+yahoo_pause_seconds = 1.0
+msci_pause_seconds = 0.4
+msci_start = "1997-01-01"           # primo giorno che l'endpoint MSCI accetta (sonda del 28/11/2026)
+msci_chunk_years = 0                # 0 = una sola richiesta per indice
+
+[http]
+timeout_seconds = 30
+retries = 4
+
+[health]
+fail_nights_critical = 3            # notti di fila con un modulo fallito prima dell'allarme critico (§11)
+max_health_age_hours = 30
+jump_z = 8.0                        # soglia dei salti in deviazioni standard robuste (§12)
+old_revision_years = 5              # revisioni più vecchie di così sono anomale per le serie di mercato (§12)
+
+[probe]
+pause_seconds = 0.5                 # pausa tra le richieste della sonda a Wayback, DBnomics e pagine web
+sample_text_bytes = 200000
+sample_binary_max_bytes = 10000000
+old_vintage_date = "2026-03-31"     # vintage FRED precedente alla finestra di 3 anni dell'ICE (§15)
+etf_jump_pct = 10                   # controllo etf_check: un salto giornaliero oltre questa soglia è sospetto
+
+[report]
+schedule = "ogni giorno alle 05:20 UTC, con una run di riserva alle 11:20 UTC"
+cost = "nessuno: fonti gratuite, GitHub Actions e Streamlit Community Cloud nei limiti gratuiti"
+
+[calendar]
+# Chiusure straordinarie del NYSE (non prevedibili, quindi fuori dalle regole del calendario): 11-14/09/2001,
+# funerali di Reagan, Ford, G.H.W. Bush e Carter, uragano Sandy (29-30/10/2012).
+closures = ["2001-09-11", "2001-09-12", "2001-09-13", "2001-09-14", "2004-06-11", "2007-01-02", "2012-10-29",
+            "2012-10-30", "2018-12-05", "2025-01-09"]
+gap_window_days = 400               # i buchi si cercano nell'ultimo anno abbondante, non in tutta la storia
+
+[nightly]
+# Limite di tempo per modulo, in minuti (§11): superato il limite, le serie rimanenti del modulo sono rinviate alla
+# notte dopo e tengono i dati che hanno. La somma lascia almeno 15 minuti del timeout di notte.yml (60) a Excel,
+# CSV e caricamento.
+# Fase 5 (19/12/2026): file da 3 a 8 minuti, le serie ufficiali a file sono passate da 6 a circa 25; fred da 20 a
+# 17 e philly_ads da 8 a 6 per restare nei 45 minuti (le run vere del 17-19/12 sono durate 7 minuti in tutto).
+module_budget_minutes = { fred = 17, yahoo = 8, msci = 6, file = 8, philly_ads = 6 }
+# Scadenza dello scarico di tutta la run, in minuti: oltre, le serie rimanenti sono rinviate. I limiti per modulo
+# si controllano tra una serie e l'altra e possono essere superati; questa scadenza tiene comunque 15 minuti del
+# timeout di notte.yml per Excel, CSV e caricamento, così il timeout non taglia mai un caricamento a metà.
+fetch_deadline_minutes = 45
+upload_attempts = 3                 # tentativi di caricamento di ogni file nella Release
+upload_pause_seconds = 30           # pausa tra un tentativo e l'altro
+
+[synth]
+# Ricostruzioni di Treasury, bills e TIPS (design §9). Le serie synth restano «da costruire» finché enabled è falso:
+# si accendono dopo l'anteprima nella sonda, così un difetto non entra mai nel registro solo in aggiunta.
+# Accese il 29/11/2026: anteprima sana (sette serie costruite, sei confronti con gli ETF su sette entro le soglie,
+# BIL spiegato dalla sua fascia di 1-3 mesi).
+enabled = true
+# Nodi della curva CMT: codice FRED → scadenza in mesi (rendimenti alla pari in %, base equivalente obbligazionaria).
+nominal_nodes_months = { DGS1MO = 1, DGS3MO = 3, DGS6MO = 6, DGS1 = 12, DGS2 = 24, DGS3 = 36, DGS5 = 60, DGS7 = 84, DGS10 = 120, DGS20 = 240, DGS30 = 360 }
+real_nodes_months = { DFII5 = 60, DFII7 = 84, DFII10 = 120, DFII20 = 240 }
+# Tratto corto prima che esistano DGS3MO e DGS6MO: bills a sconto convertiti (§9.2), solo nei giorni precedenti.
+bills_before = { DTB3 = { months = 3, days = 91, until = "DGS3MO" }, DTB6 = { months = 6, days = 182, until = "DGS6MO" } }
+gsw_nominal_url = "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+gsw_tips_url = "https://www.federalreserve.gov/data/yield-curve-tables/feds200805.csv"
+step_months = 1                     # griglia delle scadenze di ogni fascia (§9.1)
+gsw_max_lag_days = 5                # regola del §9.3 per la curva di TIPS 7–10 (scelta nel catalogo: CMT reale)
+cpi_code = "CPIAUCNS"               # CPI-U non destagionalizzato del CPI di riferimento dei TIPS (§9.3)
+# Avviso «curva GSW ferma»: ritardo dell'ultimo giorno della GSW sull'ultimo giorno del nodo CMT di riferimento, in
+# giorni lavorativi. Il file della Fed è settimanale: il ritardo normale arriva a circa 9 giorni (sonda del 29/11/2026),
+# oltre 10 manca almeno un aggiornamento.
+gsw_lag_reference = "DGS10"
+gsw_warn_lag_days = 10
+# Curva BCE dei titoli di Stato dell'area euro, tutti gli emittenti (YC G_N_C): parametri Svensson giornalieri,
+# composizione continua, dal 06/09/2004 (sonda del 19/12/2026). Fase 5d (D48).
+ecb_yc_url = "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.BETA0+BETA1+BETA2+BETA3+TAU1+TAU2?format=csvdata"
+# Cedole all'anno dei titoli alla pari delle fasce costruite sulle curve a zero: i titoli di Stato dell'area euro
+# pagano una cedola all'anno, i Gilt britannici due.
+coupons_per_year = { ecb = 1, boe = 2 }
+# Curva nominale dei titoli di Stato britannici della Bank of England (GLC): rendimenti spot a composizione continua
+# (verificato sui dati: sonda del 19/12/2026), dal 02/01/1979. Prima lo storico (un file per periodo di anni, l'ultimo
+# fino alla fine del mese scorso), poi il mese in corso: un giorno presente in tutti e due prende il secondo.
+boe_glc_urls = ["https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/glcnominalddata.zip",
+                "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip"]
+# Una fascia sulla curva della Bank of England comincia dopo l'ultimo buco più lungo di tanti giorni di calendario della
+# sua scadenza più lunga (il 25 anni manca dal 1992 al 1996, sonda del 19/12/2026; la fascia 1-25 comincia il
+# 29/01/1998, sonda del 20/12/2026); i buchi delle feste arrivano a 5.
+max_gap_days = 10
+
+[validation]
+# Confronto di ogni ricostruzione con il suo ETF di controllo (§9.4), sui rendimenti mensili dei giorni comuni.
+# Soglie: scelte di Claude (DECISIONS), da rivedere con i primi risultati. Sotto soglia la serie resta pubblicata,
+# segnata «da rivedere».
+max_annual_diff_pct = 0.5           # |rendimento annuo ricostruito − (ETF + commissione)|, in punti percentuali
+max_tracking_error_pct = 1.5        # deviazione standard delle differenze mensili · √12, in %
+min_correlation = 0.95              # correlazione dei rendimenti mensili
+min_months = 12                     # con meno mesi in comune il confronto si mostra ma non si giudica
+
+# Commissioni annue degli ETF di controllo, in %: pct, pagina dell'emittente (fonte) e giorno della lettura (letta_il).
+# Lette dalla sonda (controllo page_number) il 29/11/2026: iShares «Expense Ratio: Fees as stated in the prospectus»,
+# SPDR «Gross Expense Ratio». Quelle che la sonda non legge si inseriscono a mano (B13). Una commissione assente non ferma
+# il confronto: lo dice («commissione non inserita»).
+[validation.etf_fees]
+SHV = { pct = 0.15, fonte = "https://www.ishares.com/us/products/239466/ishares-short-treasury-bond-etf", letta_il = "2026-11-29" }
+SHY = { pct = 0.15, fonte = "https://www.ishares.com/us/products/239452/ishares-13-year-treasury-bond-etf", letta_il = "2026-11-29" }
+IEI = { pct = 0.15, fonte = "https://www.ishares.com/us/products/239455/ishares-37-year-treasury-bond-etf", letta_il = "2026-11-29" }
+IEF = { pct = 0.15, fonte = "https://www.ishares.com/us/products/239456/ishares-710-year-treasury-bond-etf", letta_il = "2026-11-29" }
+TLT = { pct = 0.15, fonte = "https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf", letta_il = "2026-11-29" }
+STIP = { pct = 0.03, fonte = "https://www.ishares.com/us/products/239450/ishares-barclays-05-year-tips-bond-fund", letta_il = "2026-11-29" }
+BIL = { pct = 0.1352, fonte = "https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-1-3-month-t-bill-etf-bil", letta_il = "2026-11-29" }
+
+[delivery]
+# Consegna (B15): Excel, CSV e nota sugli strumenti, tagliati a una data (mda.delivery). Ogni voce è
+# rappresentata dalla sua serie; le voci senza dati propri dai sostituti qui sotto; dopo ogni voce le serie
+# aggiuntive che ne allungano la storia o ne danno una variante. Testi in docs/consegna/testi.toml.
+substitutes = { F14 = ["AQR_TSMOM", "ETF_DBMF"], M14 = ["OECD_CLI_US"], M46 = ["OECD_CLI_US"] }
+extras = { F16 = ["US_HY_FUND"], F17 = ["UST_20PLUS_SYN"], F68 = ["EZ_GOVT_0_1Y_SYN"], F22 = ["NASDAQ_US_SCV_NTR"], F32 = ["MSCI_US_REIT"], M02 = ["EFFR_D"], M13 = ["ISM_PMI_STORICO"], M29 = ["EC_INDUSTRY_CONF_EA"], M30 = ["EC_SERVICES_CONF_EA"], M31 = ["OECD_BCI_UK"], M35 = ["EONIA"], M38 = ["BUND_2Y_CURVA"], M39 = ["BUND_10Y_CURVA"], M43 = ["EUR_HY_OAS_STORICO"] }
+file_name = "Archivio_dati_storici"
+release_pit_modes = ["alfred", "derivata", "vintage_fonte"]   # serie con le date di pubblicazione vere
+
+[app]
+# App pubblica su Streamlit Community Cloud (fase 3, B18, B22): legge l'archivio dalla Release (token nei Secrets
+# dell'app) o dalla cartella in MDA_DATA, e lo riscarica al massimo una volta ogni cache_ttl_seconds.
+cache_ttl_seconds = 3600
+snapshot = ["SP500_TR", "MSCI_WORLD_EX_USA", "UST_7_10Y", "GOLD_SPOT", "DTWEXBGS", "CPI_YOY"]   # «Mercati in breve»
+snapshot_years = 10            # anni dell'andamento e della variazione in «Mercati in breve»
+chart_default_years = 10       # periodo iniziale dei grafici della pagina Serie
+last_values = 12              # pagina Serie: gli ultimi valori in tabella
+pit_years = 5                 # pagina Point-in-time: anni mostrati prima della data «come noto al»
+pit_default_years = 1         # pagina Point-in-time: la data proposta è l'ultimo aggiornamento meno questi anni
+
+[instruments]
+justetf_pause_seconds = 3           # pausa tra due pagine di justETF (sonda e run notturna)
+profile_every_days = 7              # l'anagrafica degli strumenti si rilegge da justETF ogni 7 giorni
+budget_minutes = 15                 # tempo massimo per gli strumenti in una notte: gli altri passano alla notte dopo

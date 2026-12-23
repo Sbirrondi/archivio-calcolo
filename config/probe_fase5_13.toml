@@ -1,0 +1,14 @@
+# Sonda della fase 5e (22/12/2026): i PMI di S&P Global letti dal lettore della run notturna (D52).
+# - series_fetch: le quattro serie PMI con il modulo vero, sul registro vuoto, come le leggerebbe la prima notte:
+#   valore di testa, mese dei dati e giorno del comunicato di ogni comunicato finale ancora nell'elenco.
+# - whole_sample: i comunicati finali di novembre 2026 non ancora salvati (area euro manifatturiero, area euro
+#   composito con i servizi, Regno Unito servizi), per le fixture dei test.
+# Si lancia dal workflow «Sonda delle fonti» con extra = config/probe_fase5_13.toml e catalogo = no.
+
+series_fetch = ["PMI_EA_MANUF", "PMI_EA_SERVICES", "PMI_UK_MANUF", "PMI_UK_SERVICES"]
+
+whole_sample = [
+  "https://www.pmi.spglobal.com/Public/Home/PressRelease/b5607d94a38440ef93eac2f5ccac6923",
+  "https://www.pmi.spglobal.com/Public/Home/PressRelease/491cbaa7d0284285b3de98ca289c577a",
+  "https://www.pmi.spglobal.com/Public/Home/PressRelease/8cae309c69e04043b2f3145dc1daefdb",
+]

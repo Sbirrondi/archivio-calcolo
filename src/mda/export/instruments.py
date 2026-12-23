@@ -1,0 +1,128 @@
+"""strumenti.xlsx and the strumenti/ files of csv.zip (phase 5f): the summary of the instruments (one row per row of
+the register), every listing, the closes and the distributions. The words come from config/testi_strumenti.toml
+[strumenti]; written in openpyxl's write-only mode like dati_storici.xlsx."""
+from __future__ import annotations
+
+import io
+from pathlib import Path
+
+import pandas as pd
+from openpyxl import Workbook
+from openpyxl.cell import WriteOnlyCell
+from openpyxl.styles import Font
+
+from mda.instruments.summary import COLUMNS, Tables
+
+SHEETS = ["Leggimi", "Strumenti", "Quotazioni", "Prezzi", "Distribuzioni"]
+DATE_COLUMNS = ("data_lancio", "prezzi_dal", "prezzi_al", "confronto_dal", "confronto_al")
+FORMATS = {"ter_pct": "0.00", "rendimento_annuo_strumento_pct": "0.00", "rendimento_annuo_indice_pct": "0.00",
+           "differenza_annua_pct": "0.00", "tracking_error_pct": "0.00", "correlazione": "0.000"}
+DATE_FORMAT = "dd/mm/yyyy"
+BOLD = Font(bold=True)
+CSV_README = ("strumenti/: strumenti.csv (uno per riga del registro: anagrafica, quotazione e confronto con la serie), "
+              "quotazioni.csv (tutte le quotazioni di ogni strumento), prezzi.csv (chiusure, una colonna per ISIN), "
+              "distribuzioni.csv (proventi per quota alla data di stacco). strumenti.xlsx descrive le colonne.")
+
+
+def _missing(value) -> bool:
+    return value is None or (not isinstance(value, str) and pd.isna(value))
+
+
+def _bold(ws, value):
+    cell = WriteOnlyCell(ws, value=value)
+    cell.font = BOLD
+    return cell
+
+
+def _date(ws, value):
+    cell = WriteOnlyCell(ws, value=None if _missing(value) else pd.Timestamp(value).to_pydatetime())
+    cell.number_format = DATE_FORMAT
+    return cell
+
+
+def _yes_no(value) -> str | None:
+    return None if _missing(value) else "Sì" if bool(value) else "No"
+
+
+def _cell(ws, column: str, value):
+    if column in DATE_COLUMNS:
+        return _date(ws, value)
+    if column == "stesso_indice":
+        return _yes_no(value)
+    if _missing(value):
+        return None
+    if column in FORMATS:
+        cell = WriteOnlyCell(ws, value=float(value))
+        cell.number_format = FORMATS[column]
+        return cell
+    if isinstance(value, (bool, str)):
+        return value
+    return int(value) if float(value).is_integer() and column in ("prezzi", "distribuzioni", "mesi") else value
+
+
+def xlsx(t: Tables, path: Path, *, generated_at: str, texts: dict) -> None:
+    words = texts.get("strumenti", {})
+    labels = words.get("colonne", {})
+    names = dict(zip(t.summary["isin"], t.summary["nome"]))
+    listing = {r.isin: (r.quotazione, r.valuta_quotazione) for r in t.summary.itertuples(index=False)}
+    wb = Workbook(write_only=True)
+
+    ws = wb.create_sheet("Leggimi")
+    ws.column_dimensions["A"].width = 120
+    ws.append([_bold(ws, words.get("titolo", "Strumenti operativi"))])
+    for line in ["", f"Generato il: {generated_at}", "", *words.get("leggimi", [])]:
+        ws.append([line])
+
+    ws = wb.create_sheet("Strumenti")
+    ws.freeze_panes = "A2"
+    ws.append([_bold(ws, labels.get(c, c)) for c in COLUMNS])
+    for row in t.summary[COLUMNS].itertuples(index=False):
+        ws.append([_cell(ws, c, v) for c, v in zip(COLUMNS, row)])
+
+    ws = wb.create_sheet("Quotazioni")
+    ws.freeze_panes = "A2"
+    ws.append([_bold(ws, c) for c in ("ISIN", "Strumento", "Borsa", "Valuta", "Ticker")])
+    for r in t.listings.itertuples(index=False):
+        ws.append([r.isin, names.get(r.isin), r.borsa, r.valuta, None if _missing(r.ticker) else r.ticker])
+
+    ws = wb.create_sheet("Prezzi")
+    ws.freeze_panes = "B4"
+    ws.column_dimensions["A"].width = 12
+    isins = [c for c in t.prices.columns if c != "data"]
+    ws.append([_bold(ws, "ISIN")] + [_bold(ws, i) for i in isins])
+    ws.append([_bold(ws, "Strumento")] + [names.get(i) for i in isins])
+    ws.append([_bold(ws, "Quotazione")] + [f"{listing[i][0]} ({listing[i][1]})" if i in listing else None
+                                           for i in isins])
+    for row in t.prices.itertuples(index=False):
+        ws.append([_date(ws, row[0])] + [None if _missing(v) else float(v) for v in row[1:]])
+
+    ws = wb.create_sheet("Distribuzioni")
+    ws.freeze_panes = "A2"
+    ws.append([_bold(ws, c) for c in ("ISIN", "Strumento", "Data di stacco", "Importo per quota", "Valuta")])
+    for r in t.distributions.itertuples(index=False):
+        ws.append([r.isin, names.get(r.isin), _date(ws, r.data), float(r.importo), listing.get(r.isin, (None, None))[1]])
+
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    wb.save(path)
+
+
+def _csv(df: pd.DataFrame) -> bytes:
+    buf = io.StringIO()
+    df.to_csv(buf, index=False, lineterminator="\n")
+    return buf.getvalue().encode("utf-8")
+
+
+def _iso(values) -> pd.Series:
+    return pd.to_datetime(pd.Series(values)).dt.strftime("%Y-%m-%d")
+
+
+def csv_files(t: Tables) -> dict[str, bytes]:
+    """The strumenti/ files of csv.zip: UTF-8, comma separator, decimal point, ISO dates."""
+    summary = t.summary[COLUMNS].copy()
+    summary["stesso_indice"] = summary["stesso_indice"].map(lambda v: None if _missing(v) else "sì" if v else "no")
+    prices = t.prices.copy()
+    prices["data"] = _iso(prices["data"]).to_numpy()
+    dist = t.distributions.copy()
+    dist["data"] = _iso(dist["data"]).to_numpy()
+    return {"strumenti/strumenti.csv": _csv(summary), "strumenti/quotazioni.csv": _csv(t.listings),
+            "strumenti/prezzi.csv": _csv(prices), "strumenti/distribuzioni.csv": _csv(dist)}

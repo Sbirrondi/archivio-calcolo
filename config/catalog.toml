@@ -1,0 +1,3631 @@
+# Catalogo dell'archivio: le 56 voci della prima richiesta e le serie di controllo (design §6).
+# Ogni [[series]] è una serie; le voci (role = "voce") hanno in items le voci F01-F32 e M01-M24.
+# I candidati sono in ordine: la notte usa sempre il primo (regole del §6.3). Cambiare fonte è una modifica
+# di questo file, registrata in docs/DECISIONS.md.
+#
+# release_lag_days: ritardo di pubblicazione stimato dalla fine del periodo, usato solo per le date «stimato»
+# (§7.2). Sono stime prudenti di Claude: 1 giorno per le serie giornaliere pubblicate il giorno dopo; 7 per
+# DTWEXBGS, WTI e ADS (pubblicate una volta alla settimana); 5 per ICSA e NFCI (settimana chiusa il sabato o il
+# venerdì, pubblicata il giovedì o il mercoledì dopo); 6 per WEI; 3 per FEDFUNDS, ISM e OFR; 8 per UNRATE
+# (primo venerdì del mese dopo); 20 per il CPI (di solito tra il 10 e il 15 del mese dopo); 28 per M2 (quarto
+# martedì del mese dopo); 25 per il LEI; 45 per l'OECD CLI e per AQR.
+# max_age_days: giorni di calendario oltre i quali una serie è considerata ferma (§12).
+
+[[series]]
+id = "UST_BILL_0_12M"
+items = ["F01", "F60"]
+name = "US Treasury Bills 0–12 mesi"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "R"
+phase = 2
+note = "Ricostruita dalle curve ufficiali (design §9)"
+  [[series.candidates]]
+  source = "synth"
+  code = "bills"
+  options = { min_months = 1, max_months = 12 }
+
+[[series]]
+id = "UST_1_3Y"
+items = ["F02", "F52"]
+name = "US Treasury 1–3 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "R"
+phase = 2
+note = "Ricostruita dalle curve ufficiali (design §9)"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 1, max_years = 3, curve = "cmt" }
+
+[[series]]
+id = "UST_3_5Y"
+items = ["F03", "F53"]
+name = "US Treasury 3–5 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "R"
+phase = 2
+note = "Ricostruita dalle curve ufficiali (design §9)"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 3, max_years = 5, curve = "cmt" }
+
+[[series]]
+id = "UST_7_10Y"
+items = ["F04", "F54"]
+name = "US Treasury 7–10 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "R"
+phase = 2
+note = "Ricostruita dalle curve ufficiali (design §9)"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 7, max_years = 10, curve = "cmt" }
+
+[[series]]
+id = "TIPS_1_5Y"
+items = ["F05", "F56"]
+name = "US Treasury Inflation-Protected Securities 1–5 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 14
+max_age_days = 16
+expected_type = "R"
+phase = 2
+note = "Ricostruita dalle curve ufficiali (design §9). Curva GSW della Fed, aggiornata una volta alla settimana (sonda del 29/11/2026: ultimo giorno 20/11): il valore di un giorno non è noto quel giorno, quindi le date seguono la regola delle fonti osservate"
+  [[series.candidates]]
+  source = "synth"
+  code = "tips_ladder"
+  options = { min_years = 1, max_years = 5, curve = "gsw_tips" }
+
+[[series]]
+id = "US_IG_CORP"
+items = ["F06", "F58"]
+name = "US Investment Grade Corporate Bonds Aggregate"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+note = "Proxy: ETF iShares iBoxx $ Investment Grade Corporate Bond (LQD). L'indice ICE BofA US Corporate TR su FRED ha solo gli ultimi 3 anni e le copie archiviate arrivano a marzo 2021: il buco 2021-2023 impedisce di cucirlo (§6.3.3)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "LQD"
+  options = { kind = "etf" }
+  [[series.candidates]]
+  source = "fred"
+  code = "BAMLCC0A0CMTRIV"
+
+[[series]]
+id = "MSCI_USA_QUALITY"
+items = ["F07"]
+name = "MSCI USA Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "702789"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_USA_CYCLICAL"
+items = ["F08"]
+name = "MSCI USA Cyclical Sectors Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "704866"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_USA_SMALL_CAP"
+items = ["F09"]
+name = "MSCI USA Small Cap Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "106229"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_USA_ENERGY"
+items = ["F10"]
+name = "MSCI USA Energy Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "119020"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VDE"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_MATERIALS"
+items = ["F11"]
+name = "MSCI USA Materials Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+note = "Codice MSCI 119048 (MSCI USA Materials, Net) letto su msci.com il 29/11/2026"
+  [[series.candidates]]
+  source = "msci"
+  code = "119048"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VAW"
+  options = { kind = "etf" }
+
+[[series]]
+id = "GOLD_SPOT"
+items = ["F12"]
+name = "Oro spot XAU/USD"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "USD per oncia"
+currency = "USD"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+note = "Proxy: futures sull'oro COMEX GC=F (contratto più vicino). Spot gratuito non trovato: Yahoo non ha XAUUSD=X, lo storico LBMA è riservato ai membri, Stooq chiede un captcha (sonda del 28/11/2026)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "GC=F"
+  options = { kind = "index" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "XAUUSD=X"
+  options = { kind = "index" }
+  [[series.candidates]]
+  source = "pending"
+  code = "Archivio storico SPDR Gold Shares (prezzo LBMA)"
+  options = { provider = "spdr" }
+
+[[series]]
+id = "BCOM_TR"
+items = ["F13"]
+name = "Bloomberg Commodity Index Total Return"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+note = "Proxy: ETN iPath Bloomberg Commodity Index Total Return (DJP), rendimento totale. Yahoo non ha ^BCOMTR (sonda del 28/11/2026)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "DJP"
+  options = { kind = "etf" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "^BCOMTR"
+  options = { kind = "index" }
+
+[[series]]
+id = "SG_TREND"
+items = ["F14"]
+name = "SG Trend Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "Z"
+phase = 4
+note = "Storico giornaliero SG non pubblico e la pagina giornaliera (ti_screen) non esiste più (sonda del 28/11/2026): proxy dichiarati AQR TSMOM e DBMF; fase 4"
+  [[series.candidates]]
+  source = "pending"
+  code = "Valori giornalieri SG raccolti in avanti"
+  options = { provider = "sg" }
+
+[[series]]
+id = "SP500_LOWVOL_TR"
+items = ["F15"]
+name = "S&P 500 Low Volatility Index Total Return"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+note = "Proxy: ETF Invesco S&P 500 Low Volatility (SPLV), che replica l'indice, rendimento totale. Su Yahoo ^SP5LVIT non ha storico (sonda del 28/11/2026)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "SPLV"
+  options = { kind = "etf" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "^SP5LVIT"
+  options = { kind = "index" }
+
+[[series]]
+id = "US_HY_ETF"
+items = ["F16"]
+name = "US High Yield Corporate Bond ETF/Fund"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+note = "ETF HYG; estensione storica con il fondo VWEHX (US_HY_FUND)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "HYG"
+  options = { kind = "etf" }
+
+[[series]]
+id = "UST_20Y_ETF"
+items = ["F17"]
+name = "US Treasury 20+ Year ETF"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "TLT"
+  options = { kind = "etf" }
+
+[[series]]
+id = "DJ_REIT_CAPPED_TR"
+items = ["F18"]
+name = "Dow Jones U.S. Select REIT Capped Index Total Return"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+note = "Proxy: ETF SPDR Dow Jones REIT (RWR), rendimento totale; replica la versione capped dal 20/09/2024, prima quella non capped. Su Yahoo la versione capped non c'è e ^DWRTFT non ha storico (sonda del 28/11/2026)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "RWR"
+  options = { kind = "etf" }
+  [[series.candidates]]
+  source = "pending"
+  code = "Simbolo Yahoo della versione capped"
+  options = { provider = "yahoo" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "^DWRTFT"
+  options = { kind = "index" }
+
+[[series]]
+id = "MSCI_USA_VALUE"
+items = ["F19"]
+name = "MSCI USA Value Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "105826"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "TIPS_7_10Y"
+items = ["F20", "F57"]
+name = "S&P U.S. TIPS 7–10 Year Index Total Return"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "R"
+phase = 2
+note = "Ricostruita dalle curve ufficiali (design §9), curva reale CMT (DFII5, DFII7, DFII10) dal 2003: la GSW TIPS è aggiornata una volta alla settimana (sonda del 29/11/2026), oltre il limite di 5 giorni lavorativi del §9.3"
+  [[series.candidates]]
+  source = "synth"
+  code = "tips_ladder"
+  options = { min_years = 7, max_years = 10, curve = "cmt_real" }
+
+[[series]]
+id = "MSCI_USA_MOMENTUM"
+items = ["F21"]
+name = "MSCI USA Momentum Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "703025"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "MTUM"
+  options = { kind = "etf" }
+
+[[series]]
+id = "NASDAQ_US_SCV_TR"
+items = ["F22"]
+name = "Nasdaq US Small Cap Value Total Return Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "NASDAQNQUSSVT"
+
+[[series]]
+id = "SP500_TR"
+items = ["F23"]
+name = "S&P 500 Total Return Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "^SP500TR"
+  options = { kind = "index" }
+
+[[series]]
+id = "MSCI_WORLD_EX_USA"
+items = ["F24"]
+name = "MSCI World ex USA Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "991000"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "EFA"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_EM"
+items = ["F25"]
+name = "MSCI Emerging Markets Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "891800"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "EEM"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_SN_QUALITY"
+items = ["F26"]
+name = "MSCI USA Sector Neutral Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "705911"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "QUAL"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_IT"
+items = ["F27"]
+name = "MSCI USA Information Technology Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "119039"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VGT"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_FINANCIALS"
+items = ["F28"]
+name = "MSCI USA Financials Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "119022"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VFH"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_INDUSTRIALS"
+items = ["F29"]
+name = "MSCI USA Industrials Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "119038"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VIS"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_CONS_DISCR"
+items = ["F30"]
+name = "MSCI USA Consumer Discretionary Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "119008"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VCR"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_COMM_SERV"
+items = ["F31"]
+name = "MSCI USA Communication Services Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "msci"
+  code = "119070"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VOX"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_USA_REAL_ESTATE"
+items = ["F32"]
+name = "MSCI USA Real Estate Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+note = "Codice 132087 (MSCI USA Real Estate, il settore, Net): dati dal 01/09/2016, quando nasce il settore Real Estate del GICS (sonda del 29/11/2026). 119061 non dà livelli. Alternative non identiche, non usate: 709808 MSCI US IMI Real Estate 25/50 (dal 01/09/2016), 128456 MSCI US REIT (dal 17/06/2005)"
+  [[series.candidates]]
+  source = "msci"
+  code = "132087"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "msci"
+  code = "709808"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "msci"
+  code = "128456"
+  options = { variant = "NETR" }
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VNQ"
+  options = { kind = "etf" }
+
+[[series]]
+id = "MSCI_US_REIT"
+name = "MSCI US REIT Index (Net), storico immobiliare prima del settore Real Estate"
+group = "controllo"
+role = "estensione"
+of = "MSCI_USA_REAL_ESTATE"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+note = "Indice diverso da MSCI USA Real Estate (solo REIT, dall'MSCI USA IMI), con dati dal 17/06/2005 (sonda del 29/11/2026): dà la storia prima del 2016 come serie separata, mai cucita a F32 (B12)"
+  [[series.candidates]]
+  source = "msci"
+  code = "128456"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "WALCL"
+items = ["M01"]
+name = "Federal Reserve Total Assets (WALCL)"
+group = "macro"
+role = "voce"
+frequency = "W"
+unit = "milioni di USD"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+release_time_et = "16:30"
+max_age_days = 14
+expected_type = "E"
+phase = 1
+note = "Settimanale (mercoledì), pubblicata il giovedì alle 16:30 di New York"
+  [[series.candidates]]
+  source = "fred"
+  code = "WALCL"
+
+[[series]]
+id = "FEDFUNDS"
+items = ["M02"]
+name = "Federal Funds Rate (FEDFUNDS / Effective Federal Funds Rate)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 65
+expected_type = "E"
+phase = 1
+note = "Media mensile; la serie giornaliera EFFR è EFFR_D"
+  [[series.candidates]]
+  source = "fred"
+  code = "FEDFUNDS"
+
+[[series]]
+id = "DFII10"
+items = ["M03"]
+name = "US Treasury 10-Year Real Yield (DFII10)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "DFII10"
+
+[[series]]
+id = "M2_YOY"
+items = ["M04"]
+name = "US M2 Money Supply – variazione YoY"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "% su 12 mesi"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "derivata"
+pit_policy = "completa"
+release_lag_days = 28
+max_age_days = 90
+expected_type = "E"
+phase = 1
+note = "Calcolata da M2SL vintage per vintage (§7.6)"
+  [[series.candidates]]
+  source = "transform"
+  code = "yoy"
+  options = { base = "M2SL" }
+
+[[series]]
+id = "NFCI"
+items = ["M06"]
+name = "Chicago Fed National Financial Conditions Index (NFCI)"
+group = "macro"
+role = "voce"
+frequency = "W"
+unit = "indice (deviazioni standard)"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 5
+release_time_et = "08:30"
+max_age_days = 14
+expected_type = "E"
+phase = 1
+note = "Ricalcolato su tutta la storia a ogni uscita: politica del §7.5 decisa dalla sonda"
+  [[series.candidates]]
+  source = "fred"
+  code = "NFCI"
+
+[[series]]
+id = "DTWEXBGS"
+items = ["M07"]
+name = "Broad U.S. Dollar Index (DTWEXBGS)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "indice (gen 2006 = 100)"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 7
+max_age_days = 12
+expected_type = "E"
+phase = 1
+note = "Valori giornalieri pubblicati una volta alla settimana"
+  [[series.candidates]]
+  source = "fred"
+  code = "DTWEXBGS"
+
+[[series]]
+id = "RRPONTSYD"
+items = ["M08"]
+name = "Overnight Reverse Repurchase Agreements (RRPONTSYD)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "miliardi di USD"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "RRPONTSYD"
+
+[[series]]
+id = "DGS2"
+items = ["M09"]
+name = "US Treasury Yield 2Y (DGS2)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "DGS2"
+
+[[series]]
+id = "DGS10"
+items = ["M10"]
+name = "US Treasury Yield 10Y (DGS10)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "DGS10"
+
+[[series]]
+id = "HY_OAS"
+items = ["M11"]
+name = "ICE BofA US High Yield Option-Adjusted Spread (BAMLH0A0HYM2)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+note = "Da aprile 2026 FRED mostra solo gli ultimi 3 anni, anche nei vintage ALFRED: da lì in avanti lo storico lo accumuliamo noi. Lo storico precedente è la voce M05 (HY_OAS_STORICO), da importare nella fase 4 (§7.7)"
+  [[series.candidates]]
+  source = "fred"
+  code = "BAMLH0A0HYM2"
+  options = { rolling_window = true }       # la FRED tiene solo gli ultimi 3 anni: i periodi vecchi escono dagli scarichi
+
+[[series]]
+id = "HY_OAS_STORICO"
+items = ["M05"]
+name = "US High Yield OAS, serie storica precedente"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 36500                # serie storica chiusa al 03/11/2025: la continua M11 (HY_OAS)
+expected_type = "E"
+phase = 4
+note = "Storico di BAMLH0A0HYM2 prima della finestra di 3 anni della FRED, dalla copia archiviata (Wayback Machine) del CSV FRED del 04/11/2025: valori dal 31/12/1996 al 03/11/2025 (sonda). Serie chiusa; la serie corrente è M11"
+  [[series.candidates]]
+  source = "file"
+  code = "BAMLH0A0HYM2 (copia del 04/11/2025)"
+  options = { url = "https://web.archive.org/web/20251104000000id_/https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2", format = "csv", date_column = "observation_date", value_column = "BAMLH0A0HYM2", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "ICSA"
+items = ["M12"]
+name = "US Initial Jobless Claims (ICSA)"
+group = "macro"
+role = "voce"
+frequency = "W"
+unit = "domande"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 5
+release_time_et = "08:30"
+max_age_days = 14
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "ICSA"
+
+[[series]]
+id = "ISM_PMI"
+items = ["M13"]
+name = "ISM Manufacturing PMI"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice di diffusione"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 3
+release_time_et = "10:00"
+max_age_days = 65
+expected_type = "E"
+phase = 4
+note = "PMI dell'ISM da DBnomics (provider ISM, serie pmi/pm), dal 2020-05 (sonda del 28/11/2026: ultimo mese 2025-12). Lo storico dal 1948 al 2015 è ISM_PMI_STORICO, serie separata (fonte diversa, regola 5)"
+exclude = [{ dal = 2025-09-01, al = 2025-12-01, motivo = "Valori sbagliati alla fonte (DBnomics) da settembre 2025, D39" }]
+  [[series.candidates]]
+  source = "dbnomics"
+  code = "ISM/pmi/pm"
+
+[[series]]
+id = "ISM_PMI_STORICO"
+name = "ISM Manufacturing PMI, serie storica (vecchia serie FRED NAPM)"
+group = "macro"
+role = "estensione"
+of = "ISM_PMI"
+frequency = "M"
+unit = "indice di diffusione"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 36500                # serie storica chiusa ad agosto 2015
+expected_type = "E"
+phase = 4
+note = "Valori ufficiali ISM dalla vecchia serie FRED NAPM (tolta dalla FRED nel 2016), copia archiviata (Wayback Machine) del 25/09/2015: da gennaio 1948 ad agosto 2015 (sonda)"
+  [[series.candidates]]
+  source = "file"
+  code = "NAPM"
+  options = { url = "https://web.archive.org/web/20150925023016id_/https://research.stlouisfed.org/fred2/data/NAPM.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "CB_LEI"
+items = ["M14", "M46"]
+name = "Conference Board Leading Economic Index (LEI)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice (2016 = 100)"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 25
+max_age_days = 80
+expected_type = "Z"
+phase = 4
+note = "Storico riservato ai membri: esatto da quando lo raccogliamo, storico con il proxy OECD_CLI_US"
+  [[series.candidates]]
+  source = "pending"
+  code = "Comunicati mensili del Conference Board, raccolti in avanti"
+  options = { provider = "lei" }
+
+[[series]]
+id = "CPI_YOY"
+items = ["M15"]
+name = "US Consumer Price Index – variazione YoY"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "% su 12 mesi"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "derivata"
+pit_policy = "completa"
+release_lag_days = 20
+release_time_et = "08:30"
+max_age_days = 75
+expected_type = "E"
+phase = 1
+note = "Calcolata da CPIAUCNS (non destagionalizzato, come la variazione ufficiale BLS), vintage per vintage (§7.6)"
+  [[series.candidates]]
+  source = "transform"
+  code = "yoy"
+  options = { base = "CPIAUCNS" }
+
+[[series]]
+id = "UNRATE"
+items = ["M16"]
+name = "US Unemployment Rate"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 8
+release_time_et = "08:30"
+max_age_days = 75
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "UNRATE"
+
+[[series]]
+id = "WEI"
+items = ["M17"]
+name = "Weekly Economic Index – Federal Reserve Bank of New York"
+group = "macro"
+role = "voce"
+frequency = "W"
+unit = "% (crescita su 4 trimestri)"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 6
+max_age_days = 14
+expected_type = "E"
+phase = 1
+note = "Nato alla NY Fed, oggi curato dalla Dallas Fed; su FRED è aggiornato (sonda del 28/11/2026)"
+  [[series.candidates]]
+  source = "fred"
+  code = "WEI"
+
+[[series]]
+id = "ADS"
+items = ["M18"]
+name = "Aruoba-Diebold-Scotti Business Conditions Index (ADS)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "indice (deviazioni standard)"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "vintage_fonte"
+pit_policy = "prima_pubblicazione"
+release_lag_days = 7
+max_age_days = 14                 # vintage corrente fino al sabato, pubblicato il mercoledì o giovedì dopo
+expected_type = "E"
+phase = 1
+note = "Ricalcolato su tutta la storia: il registro tiene le prime pubblicazioni (§7.5)"
+  [[series.candidates]]
+  source = "philly_ads"
+  code = "ADS"
+  options = { page = "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ads", current_pattern = "ADS_Index_Most_Current_Vintage\\.xlsx", vintages_pattern = "ADS_All_Vintages.*\\.zip" }
+
+[[series]]
+id = "VIX"
+items = ["M19"]
+name = "Cboe Volatility Index (VIX)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "VIXCLS"
+
+[[series]]
+id = "T5YIE"
+items = ["M20"]
+name = "US 5-Year Breakeven Inflation Rate (T5YIE)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "T5YIE"
+
+[[series]]
+id = "WTI"
+items = ["M21"]
+name = "WTI Crude Oil Price (DCOILWTICO)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "USD per barile"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 7
+max_age_days = 12
+expected_type = "E"
+phase = 1
+note = "Può essere negativo (aprile 2020); valori pubblicati una volta alla settimana"
+  [[series.candidates]]
+  source = "fred"
+  code = "DCOILWTICO"
+
+[[series]]
+id = "SP500"
+items = ["M22"]
+name = "S&P 500 Index"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "PR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "^GSPC"
+  options = { kind = "index" }
+
+[[series]]
+id = "OFR_FSI"
+items = ["M23"]
+name = "OFR Financial Stress Index"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "indice"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 7
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "file"
+  code = "OFR FSI"
+  options = { url = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv", format = "csv", date_column = "Date", value_column = "OFR FSI", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "OFR_FSI_FUNDING"
+items = ["M24"]
+name = "OFR Funding Stress Indicator"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "contributo all'indice"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 7
+expected_type = "E"
+phase = 1
+note = "Interpretazione: componente Funding dell'OFR FSI (decisione D4)"
+  [[series.candidates]]
+  source = "file"
+  code = "Funding"
+  options = { url = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv", format = "csv", date_column = "Date", value_column = "Funding", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "ETF_SHV"
+name = "iShares Short Treasury Bond ETF (SHV), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "UST_BILL_0_12M"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "SHV"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_BIL"
+name = "SPDR Bloomberg 1-3 Month T-Bill ETF (BIL), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "UST_BILL_0_12M"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "BIL"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_SHY"
+name = "iShares 1-3 Year Treasury Bond ETF (SHY), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "UST_1_3Y"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "SHY"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_IEI"
+name = "iShares 3-7 Year Treasury Bond ETF (IEI), rendimento totale (fascia 3-7, solo indicativo)"
+group = "controllo"
+role = "controllo"
+of = "UST_3_5Y"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "IEI"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_IEF"
+name = "iShares 7-10 Year Treasury Bond ETF (IEF), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "UST_7_10Y"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "IEF"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_STIP"
+name = "iShares 0-5 Year TIPS Bond ETF (STIP), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "TIPS_1_5Y"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "STIP"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_QUAL"
+name = "iShares MSCI USA Quality Factor ETF (QUAL), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_SN_QUALITY"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "QUAL"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_MTUM"
+name = "iShares MSCI USA Momentum Factor ETF (MTUM), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_MOMENTUM"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "MTUM"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VDE"
+name = "Vanguard Energy ETF (VDE), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_ENERGY"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VDE"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VAW"
+name = "Vanguard Materials ETF (VAW), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_MATERIALS"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VAW"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VGT"
+name = "Vanguard Information Technology ETF (VGT), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_IT"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VGT"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VFH"
+name = "Vanguard Financials ETF (VFH), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_FINANCIALS"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VFH"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VIS"
+name = "Vanguard Industrials ETF (VIS), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_INDUSTRIALS"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VIS"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VCR"
+name = "Vanguard Consumer Discretionary ETF (VCR), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_CONS_DISCR"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VCR"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VOX"
+name = "Vanguard Communication Services ETF (VOX), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_COMM_SERV"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VOX"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_VNQ"
+name = "Vanguard Real Estate ETF (VNQ), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_USA_REAL_ESTATE"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VNQ"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_EFA"
+name = "iShares MSCI EAFE ETF (EFA), rendimento totale (senza Canada)"
+group = "controllo"
+role = "controllo"
+of = "MSCI_WORLD_EX_USA"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "EFA"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_EEM"
+name = "iShares MSCI Emerging Markets ETF (EEM), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "MSCI_EM"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "EEM"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_DBMF"
+name = "iMGP DBi Managed Futures Strategy ETF (DBMF), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "SG_TREND"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "DBMF"
+  options = { kind = "etf" }
+
+[[series]]
+id = "ETF_JNK"
+name = "SPDR Bloomberg High Yield Bond ETF (JNK), rendimento totale"
+group = "controllo"
+role = "controllo"
+of = "US_HY_ETF"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "JNK"
+  options = { kind = "etf" }
+
+[[series]]
+id = "US_HY_FUND"
+name = "Vanguard High-Yield Corporate Fund (VWEHX), rendimento totale"
+group = "controllo"
+role = "estensione"
+of = "US_HY_ETF"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+note = "La voce F16 ammette ETF o fondo: il fondo dà più storia (decisione D5)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "VWEHX"
+  options = { kind = "fund" }
+
+[[series]]
+id = "UST_20PLUS_SYN"
+name = "US Treasury oltre 20 anni, ricostruita dalla curva GSW"
+group = "controllo"
+role = "estensione"
+of = "UST_20Y_ETF"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 14
+max_age_days = 16
+expected_type = "R"
+phase = 2
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 20, max_years = 30, curve = "gsw" }
+
+[[series]]
+id = "NASDAQ_US_SCV_NTR"
+name = "Nasdaq US Small Cap Value Net Total Return Index"
+group = "controllo"
+role = "variante"
+of = "NASDAQ_US_SCV_TR"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "NASDAQNQUSSVN"
+
+[[series]]
+id = "EFFR_D"
+name = "Effective Federal Funds Rate, giornaliera (DFF)"
+group = "controllo"
+role = "variante"
+of = "FEDFUNDS"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "DFF"
+
+[[series]]
+id = "SP500_FRED"
+name = "S&P 500 su FRED (ultimi 10 anni)"
+group = "controllo"
+role = "controllo"
+of = "SP500"
+frequency = "D"
+unit = "punti indice"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "SP500"
+
+[[series]]
+id = "VIX_YAHOO"
+name = "Cboe Volatility Index su Yahoo (^VIX)"
+group = "controllo"
+role = "controllo"
+of = "VIX"
+frequency = "D"
+unit = "punti indice"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "yahoo"
+  code = "^VIX"
+  options = { kind = "index" }
+
+[[series]]
+id = "BAA10Y"
+name = "Moody's Baa meno Treasury 10 anni (BAA10Y)"
+group = "controllo"
+role = "controllo"
+of = "HY_OAS"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "P"
+phase = 1
+note = "Proxy dichiarato per M05 se lo storico HY OAS non si recupera: non è uno spread high yield"
+  [[series.candidates]]
+  source = "fred"
+  code = "BAA10Y"
+
+[[series]]
+id = "M2SL"
+name = "M2 destagionalizzato (M2SL), base di M2_YOY"
+group = "controllo"
+role = "base"
+of = "M2_YOY"
+frequency = "M"
+unit = "miliardi di USD"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 28
+max_age_days = 90
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "M2SL"
+
+[[series]]
+id = "CPIAUCNS"
+name = "CPI-U non destagionalizzato (CPIAUCNS), base di CPI_YOY"
+group = "controllo"
+role = "base"
+of = "CPI_YOY"
+frequency = "M"
+unit = "indice (1982-84 = 100)"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 20
+release_time_et = "08:30"
+max_age_days = 75
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "CPIAUCNS"
+
+[[series]]
+id = "CPIAUCSL"
+name = "CPI-U destagionalizzato (CPIAUCSL)"
+group = "controllo"
+role = "base"
+of = "CPI_YOY"
+frequency = "M"
+unit = "indice (1982-84 = 100)"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 20
+release_time_et = "08:30"
+max_age_days = 75
+expected_type = "E"
+phase = 1
+  [[series.candidates]]
+  source = "fred"
+  code = "CPIAUCSL"
+
+[[series]]
+id = "AQR_TSMOM"
+name = "AQR Time Series Momentum, mensile (proxy storico di SG Trend)"
+group = "controllo"
+role = "controllo"
+of = "SG_TREND"
+frequency = "M"
+unit = "rendimento mensile"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 45
+max_age_days = 120
+expected_type = "P"
+phase = 4
+  [[series.candidates]]
+  source = "aqr"
+  code = "TSMOM"
+  options = { url = "https://images.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Time-Series-Momentum-Factors-Monthly.xlsx" }
+
+[[series]]
+id = "OECD_CLI_US"
+name = "OECD Composite Leading Indicator USA (proxy storico del LEI)"
+group = "controllo"
+role = "controllo"
+of = "CB_LEI"
+frequency = "M"
+unit = "indice"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 45
+max_age_days = 100
+expected_type = "P"
+phase = 4
+  [[series.candidates]]
+  source = "oecd"
+  code = "CLI USA"
+  options = { url = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA.M.LI...AA...H?startPeriod=1950-01&dimensionAtObservation=AllDimensions" }
+
+# =============================================================================================================
+# Seconda richiesta (fase 5, B23, D48): voci F33-F75 e M25-M46, fonti dalle sonde del 19/12/2026
+# (docs/fonti/mappa-seconda-richiesta.md). Le voci F52-F54, F56-F58, F60 e M46 usano le serie della prima
+# richiesta con lo stesso tipo (sopra); le voci ancora da costruire hanno la fonte "pending".
+# =============================================================================================================
+
+[[series]]
+id = "MSCI_USA_MIN_VOL"
+items = ["F33"]
+name = "MSCI USA Minimum Volatility Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "139133"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_USA_REIT"
+items = ["F34"]
+name = "MSCI US REIT Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+note = "Stesso indice della serie storica di F32 (MSCI_US_REIT, B12), che resta com'è: qui è la voce F34 (D48)"
+  [[series.candidates]]
+  source = "msci"
+  code = "128456"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_USA_SC_VALUE_WEIGHTED"
+items = ["F35"]
+name = "MSCI USA Small Cap Value Weighted Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "139249"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_USA_500"
+items = ["F36"]
+name = "MSCI USA 500 Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "749353"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_EUROPE"
+items = ["F37"]
+name = "MSCI Europe Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "990500"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EUROPE_QUALITY"
+items = ["F38"]
+name = "MSCI Europe Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "702790"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EUROPE_SMALL_CAP"
+items = ["F39"]
+name = "MSCI Europe Small Cap Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "106233"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EUROPE_ENH_VALUE"
+items = ["F40"]
+name = "MSCI Europe Enhanced Value Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "705382"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EUROPE_MOMENTUM"
+items = ["F41"]
+name = "MSCI Europe Momentum Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "703764"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EUROPE_MIN_VOL"
+items = ["F42"]
+name = "MSCI Europe Minimum Volatility Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "700999"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EMU"
+items = ["F43"]
+name = "MSCI EMU Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "106400"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_EMU_QUALITY"
+items = ["F44"]
+name = "MSCI EMU Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "145827"
+  options = { variant = "NETR", currency = "EUR" }
+
+[[series]]
+id = "MSCI_UK"
+items = ["F45"]
+name = "MSCI United Kingdom Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "GBP"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "982600"
+  options = { variant = "NETR", currency = "GBP" }
+
+[[series]]
+id = "MSCI_UK_QUALITY"
+items = ["F46"]
+name = "MSCI United Kingdom Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "GBP"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "145819"
+  options = { variant = "NETR", currency = "GBP" }
+
+[[series]]
+id = "MSCI_WORLD"
+items = ["F47"]
+name = "MSCI World Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "990100"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_WORLD_QUALITY"
+items = ["F48"]
+name = "MSCI World Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "702787"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_WORLD_EX_USA_QUALITY"
+items = ["F49"]
+name = "MSCI World ex USA Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "703431"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_ACWI"
+items = ["F50"]
+name = "MSCI ACWI Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "892400"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "MSCI_ACWI_QUALITY"
+items = ["F51"]
+name = "MSCI ACWI Quality Index"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "USD"
+return_variant = "NTR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "msci"
+  code = "702786"
+  options = { variant = "NETR" }
+
+[[series]]
+id = "UST_20PLUS"
+items = ["F55"]
+name = "US Treasury oltre 20 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 14
+max_age_days = 16
+expected_type = "R"
+phase = 5
+note = "Stessa ricostruzione di UST_20PLUS_SYN (estensione di F17, D48): l'indice MSCI US Govt 20Y+ non è scaricabile gratis"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 20, max_years = 30, curve = "gsw" }
+
+[[series]]
+id = "US_HY_CORP"
+items = ["F59"]
+name = "US High Yield Corporate Bonds"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "USD"
+return_variant = "TR"
+calendar = "nyse"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares iBoxx $ High Yield Corporate Bond (HYG), la stessa fonte di F16 dove è la serie richiesta (D48). L'indice MSCI USD HY Corp non è scaricabile gratis; l'indice ICE BofA su FRED ha solo gli ultimi 3 anni"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "HYG"
+  options = { kind = "etf" }
+  [[series.candidates]]
+  source = "fred"
+  code = "BAMLHYH0A0HYM2TRIV"
+
+[[series]]
+id = "EZ_GOVT"
+items = ["F61"]
+name = "Titoli di Stato dell'area euro, tutte le scadenze"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares Core € Govt Bond (EUNH), rendimento totale. L'indice MSCI non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "EUNH.DE"
+  options = { kind = "etf" }
+
+[[series]]
+id = "EZ_GOVT_1_3Y"
+items = ["F62"]
+name = "Titoli di Stato dell'area euro 1–3 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "R"
+phase = 5
+note = "Ricostruita dalla curva BCE dei titoli di Stato dell'area euro (tutti gli emittenti): titoli alla pari da 1 a 3 anni, cedola annuale"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 1, max_years = 3, curve = "ecb" }
+
+[[series]]
+id = "UK_GILTS"
+items = ["F63"]
+name = "Gilt britannici, tutte le scadenze"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "GBP"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "R"
+phase = 5
+note = "Ricostruita dalla curva nominale della Bank of England: titoli alla pari da 1 a 25 anni, cedola semestrale, dal giorno in cui la curva arriva stabilmente a 25 anni"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 1, max_years = 25, curve = "boe" }
+
+[[series]]
+id = "UK_IL_GILTS"
+items = ["F64"]
+name = "Gilt britannici indicizzati all'inflazione"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "GBP"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares £ Index-Linked Gilts (INXG), rendimento totale. L'indice MSCI non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "INXG.L"
+  options = { kind = "etf" }
+
+[[series]]
+id = "EUR_IG_CORP"
+items = ["F65"]
+name = "Obbligazioni societarie investment grade in euro"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares Core € Corp Bond (IEAC), rendimento totale. L'indice MSCI non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "IEAC.L"
+  options = { kind = "etf" }
+
+[[series]]
+id = "EUR_HY_CORP"
+items = ["F66"]
+name = "Obbligazioni societarie high yield in euro"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares € High Yield Corp Bond (IHYG), rendimento totale. L'indice MSCI non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "IHYG.L"
+  options = { kind = "etf" }
+
+[[series]]
+id = "GBP_IG_CORP"
+items = ["F67"]
+name = "Obbligazioni societarie investment grade in sterline"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "GBP"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares Core £ Corp Bond (SLXX), rendimento totale. L'indice MSCI non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "SLXX.L"
+  options = { kind = "etf" }
+
+[[series]]
+id = "EZ_GOVT_0_1Y"
+items = ["F68"]
+name = "Titoli di Stato dell'area euro 0–1 anno"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+note = "Indice Solactive Eurozone Government Bond 0-1 Year, rendimento totale, dalla quotazione della Borsa di Stoccarda su Yahoo. Per gli anni precedenti, l'estensione ricostruita dalla curva BCE (EZ_GOVT_0_1Y_SYN)"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "DE000SL0AXK5.SG"
+  options = { kind = "index" }
+
+[[series]]
+id = "EZ_GOVT_0_1Y_SYN"
+name = "Titoli di Stato dell'area euro 0–1 anno, ricostruiti dalla curva BCE"
+group = "controllo"
+role = "estensione"
+of = "EZ_GOVT_0_1Y"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "R"
+phase = 5
+note = "Ricostruita dalla curva BCE dei titoli di Stato dell'area euro (tutti gli emittenti): titoli a sconto da 1 a 12 mesi"
+  [[series.candidates]]
+  source = "synth"
+  code = "bills"
+  options = { min_months = 1, max_months = 12, curve = "ecb" }
+
+[[series]]
+id = "EZ_GOVT_7_10Y"
+items = ["F69"]
+name = "Titoli di Stato dell'area euro 7–10 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF Xtrackers II Eurozone Government Bond 7-10 (X710), rendimento totale. La storia dell'indice iBoxx non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "X710.DE"
+  options = { kind = "etf" }
+
+[[series]]
+id = "UK_GILTS_0_1Y"
+items = ["F70"]
+name = "Gilt e titoli del Tesoro britannici 0–1 anno"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "GBP"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "R"
+phase = 5
+note = "Ricostruita dalla curva nominale della Bank of England: titoli a sconto da 1 a 12 mesi"
+  [[series.candidates]]
+  source = "synth"
+  code = "bills"
+  options = { min_months = 1, max_months = 12, curve = "boe" }
+
+[[series]]
+id = "UK_GILTS_1_3Y"
+items = ["F71"]
+name = "Gilt britannici 1–3 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "GBP"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "R"
+phase = 5
+note = "Ricostruita dalla curva nominale della Bank of England: titoli alla pari da 1 a 3 anni, cedola semestrale"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 1, max_years = 3, curve = "boe" }
+
+[[series]]
+id = "UK_GILTS_7_10Y"
+items = ["F72"]
+name = "Gilt britannici 7–10 anni"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "GBP"
+return_variant = "TR"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "R"
+phase = 5
+note = "Ricostruita dalla curva nominale della Bank of England: titoli alla pari da 7 a 10 anni, cedola semestrale"
+  [[series.candidates]]
+  source = "synth"
+  code = "par_ladder"
+  options = { min_years = 7, max_years = 10, curve = "boe" }
+
+[[series]]
+id = "EZ_IL_GOVT"
+items = ["F73"]
+name = "Titoli di Stato dell'area euro indicizzati all'inflazione"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "indice (base 100)"
+currency = "EUR"
+return_variant = "TR"
+calendar = "weekday"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+note = "Proxy: ETF iShares € Inflation Linked Govt Bond (IBCI), che replica il Bloomberg Euro Government Inflation-Linked Bond Index; l'indice non è scaricabile gratis"
+  [[series.candidates]]
+  source = "yahoo"
+  code = "IBCI.MI"
+  options = { kind = "etf" }
+
+[[series]]
+id = "EURUSD"
+items = ["F74"]
+name = "Cambio EUR/USD (riferimento BCE)"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "dollari per 1 euro"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "EXR D.USD.EUR.SP00.A"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "EURGBP"
+items = ["F75"]
+name = "Cambio EUR/GBP (riferimento BCE)"
+group = "finanziaria"
+role = "voce"
+frequency = "D"
+unit = "sterline per 1 euro"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "EXR D.GBP.EUR.SP00.A"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/EXR/D.GBP.EUR.SP00.A?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "HICP_EA_YOY"
+items = ["M25"]
+name = "Inflazione dell'area euro (HICP), variazione annua"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 18
+max_age_days = 85
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "prc_hicp_minr M.RCH_A.TOTAL.EA"
+  options = { url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_minr/M.RCH_A.TOTAL.EA?format=SDMX-CSV", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m" }
+
+[[series]]
+id = "UK_CPI_YOY"
+items = ["M26"]
+name = "Inflazione del Regno Unito (CPI), variazione annua"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 17
+max_age_days = 85
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "ONS D7G7"
+  options = { url = "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23", format = "csv", names = ["date", "value"], date_column = "date", value_column = "value", date_format = "%Y %b" }
+
+[[series]]
+id = "EA_UNEMPLOYMENT"
+items = ["M27"]
+name = "Tasso di disoccupazione dell'area euro"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 33
+max_age_days = 100
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "une_rt_m M.SA.TOTAL.PC_ACT.T.EA21"
+  options = { url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/une_rt_m/M.SA.TOTAL.PC_ACT.T.EA21?format=SDMX-CSV", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m" }
+
+[[series]]
+id = "UK_UNEMPLOYMENT"
+items = ["M28"]
+name = "Tasso di disoccupazione del Regno Unito"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 45
+max_age_days = 115
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "ONS MGSX"
+  options = { url = "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms", format = "csv", names = ["date", "value"], date_column = "date", value_column = "value", date_format = "%Y %b" }
+
+[[series]]
+id = "PMI_EA_MANUF"
+items = ["M29"]
+name = "PMI manifatturiero dell'area euro (S&P Global)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice di diffusione"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "vintage_fonte"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 70
+expected_type = "Z"
+phase = 5
+note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo raccogliamo, storico con i sostituti dichiarati"
+  [[series.candidates]]
+  source = "pmi"
+  code = "S&P Global Eurozone Manufacturing PMI"         # titolo esatto del comunicato finale
+  options = { headline = ["Manufacturing PMI", "Manufacturing Purchasing Managers"], rolling_window = true }
+
+[[series]]
+id = "PMI_EA_SERVICES"
+items = ["M30"]
+name = "PMI dei servizi dell'area euro (S&P Global)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice di diffusione"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "vintage_fonte"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 70
+expected_type = "Z"
+phase = 5
+note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo raccogliamo, storico con i sostituti dichiarati"
+  [[series.candidates]]
+  source = "pmi"
+  code = "S&P Global Eurozone Composite PMI"         # titolo esatto del comunicato finale
+  options = { headline = ["Services PMI Business Activity Index"], rolling_window = true }
+
+[[series]]
+id = "PMI_UK_MANUF"
+items = ["M31"]
+name = "PMI manifatturiero del Regno Unito (S&P Global)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice di diffusione"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "vintage_fonte"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 70
+expected_type = "Z"
+phase = 5
+note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo raccogliamo, storico con i sostituti dichiarati"
+  [[series.candidates]]
+  source = "pmi"
+  code = "S&P Global UK Manufacturing PMI"         # titolo esatto del comunicato finale
+  options = { headline = ["Manufacturing PMI", "Manufacturing Purchasing Managers"], rolling_window = true }
+
+[[series]]
+id = "PMI_UK_SERVICES"
+items = ["M32"]
+name = "PMI dei servizi del Regno Unito (S&P Global)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice di diffusione"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "vintage_fonte"
+pit_policy = "completa"
+release_lag_days = 3
+max_age_days = 70
+expected_type = "Z"
+phase = 5
+note = "Storico riservato agli abbonati di S&P Global: esatto da quando lo raccogliamo, storico con i sostituti dichiarati"
+  [[series.candidates]]
+  source = "pmi"
+  code = "S&P Global UK Services PMI"         # titolo esatto del comunicato finale
+  options = { headline = ["Services PMI Business Activity Index"], rolling_window = true }
+
+[[series]]
+id = "EC_INDUSTRY_CONF_EA"
+name = "Fiducia nell'industria dell'area euro (Commissione europea)"
+group = "controllo"
+role = "controllo"
+of = "PMI_EA_MANUF"
+frequency = "M"
+unit = "saldo %"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 0
+max_age_days = 70
+expected_type = "P"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "ei_bssi_m_r2 BS-ICI-BAL EA21"
+  options = { url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ei_bssi_m_r2/M..SA.EA21?format=SDMX-CSV", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m", filter = { indic = "BS-ICI-BAL" } }
+
+[[series]]
+id = "EC_SERVICES_CONF_EA"
+name = "Fiducia nei servizi dell'area euro (Commissione europea)"
+group = "controllo"
+role = "controllo"
+of = "PMI_EA_SERVICES"
+frequency = "M"
+unit = "saldo %"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 0
+max_age_days = 70
+expected_type = "P"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "ei_bssi_m_r2 BS-SCI-BAL EA21"
+  options = { url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ei_bssi_m_r2/M..SA.EA21?format=SDMX-CSV", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m", filter = { indic = "BS-SCI-BAL" } }
+
+[[series]]
+id = "OECD_BCI_UK"
+name = "Fiducia delle imprese del Regno Unito (OCSE, BCI)"
+group = "controllo"
+role = "controllo"
+of = "PMI_UK_MANUF"
+frequency = "M"
+unit = "indice"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 45
+max_age_days = 115
+expected_type = "P"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "BCI GBR"
+  options = { url = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/GBR.M.BCICP...AA...H?startPeriod=1990-01&format=csvfilewithlabels", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m" }
+
+[[series]]
+id = "EA_ESI"
+items = ["M33"]
+name = "Economic Sentiment Indicator dell'area euro (Commissione europea)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "indice (media 2000-2024 = 100)"
+calendar = "source"
+value_kind = "livello"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 0
+max_age_days = 70
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "ei_bssi_m_r2 BS-ESI-I EA21"
+  options = { url = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ei_bssi_m_r2/M..SA.EA21?format=SDMX-CSV", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m", filter = { indic = "BS-ESI-I" } }
+
+[[series]]
+id = "ECB_DFR"
+items = ["M34"]
+name = "Tasso sui depositi della BCE (DFR)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "FM D.U2.EUR.4F.KR.DFR.LEV"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "ESTR"
+items = ["M35"]
+name = "Euro Short-Term Rate (€STR)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "EST B.EU000A2X2A25.WT"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/EST/B.EU000A2X2A25.WT?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "EONIA"
+name = "EONIA, il tasso a breve dell'area euro prima dell'€STR"
+group = "controllo"
+role = "estensione"
+of = "ESTR"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 36500
+expected_type = "P"
+phase = 5
+note = "Serie chiusa il 31/12/2021; dal 02/10/2019 era calcolata come €STR più 8,5 punti base"
+  [[series.candidates]]
+  source = "file"
+  code = "EON D.EONIA_TO.RATE"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/EON/D.EONIA_TO.RATE?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "BOE_BANK_RATE"
+items = ["M36"]
+name = "Bank Rate della Bank of England"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "IADB IUDBEDR"
+  options = { url = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1975&Dateto=now&SeriesCodes=IUDBEDR,IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N", format = "csv", date_column = "DATE", value_column = "IUDBEDR", date_format = "%d %b %Y" }
+
+[[series]]
+id = "SONIA"
+items = ["M37"]
+name = "SONIA (Sterling Overnight Index Average)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "IADB IUDSOIA"
+  options = { url = "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1975&Dateto=now&SeriesCodes=IUDBEDR,IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N", format = "csv", date_column = "DATE", value_column = "IUDSOIA", date_format = "%d %b %Y" }
+
+[[series]]
+id = "BUND_2Y"
+items = ["M38"]
+name = "Rendimento del Bund a 2 anni (titolo corrente)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "BBSSY D.REN.EUR.A610.000000WT0202.A"
+  options = { url = "https://api.statistiken.bundesbank.de/rest/download/BBSSY/D.REN.EUR.A610.000000WT0202.A?format=csv&lang=en", format = "csv", names = ["date", "value", "flags"], date_column = "date", value_column = "value", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "BUND_10Y"
+items = ["M39"]
+name = "Rendimento del Bund a 10 anni (titolo corrente)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "BBSSY D.REN.EUR.A630.000000WT1010.A"
+  options = { url = "https://api.statistiken.bundesbank.de/rest/download/BBSSY/D.REN.EUR.A630.000000WT1010.A?format=csv&lang=en", format = "csv", names = ["date", "value", "flags"], date_column = "date", value_column = "value", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "BUND_2Y_CURVA"
+name = "Rendimento dei titoli federali tedeschi a 2 anni dalla struttura per scadenze"
+group = "controllo"
+role = "estensione"
+of = "BUND_2Y"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "BBSIS R02XX"
+  options = { url = "https://api.statistiken.bundesbank.de/rest/download/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A?format=csv&lang=en", format = "csv", names = ["date", "value", "flags"], date_column = "date", value_column = "value", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "BUND_10Y_CURVA"
+name = "Rendimento dei titoli federali tedeschi a 10 anni dalla struttura per scadenze"
+group = "controllo"
+role = "estensione"
+of = "BUND_10Y"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "P"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "BBSIS R10XX"
+  options = { url = "https://api.statistiken.bundesbank.de/rest/download/BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R10XX.R.A.A._Z._Z.A?format=csv&lang=en", format = "csv", names = ["date", "value", "flags"], date_column = "date", value_column = "value", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "GILT_2Y"
+items = ["M40"]
+name = "Rendimento dei Gilt a 2 anni (curva nominale della Bank of England)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "E"
+phase = 5
+note = "Rendimento a zero coupon (spot) a 2 anni della curva nominale della Bank of England (GLC), composizione continua"
+  [[series.candidates]]
+  source = "synth"
+  code = "point"
+  options = { years = 2, curve = "boe" }
+
+[[series]]
+id = "GILT_10Y"
+items = ["M41"]
+name = "Rendimento dei Gilt a 10 anni (curva nominale della Bank of England)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 7
+expected_type = "E"
+phase = 5
+note = "Rendimento a zero coupon (spot) a 10 anni della curva nominale della Bank of England (GLC), composizione continua"
+  [[series.candidates]]
+  source = "synth"
+  code = "point"
+  options = { years = 10, curve = "boe" }
+
+[[series]]
+id = "BTP_BUND_SPREAD"
+items = ["M42"]
+name = "Spread BTP-Bund a 10 anni (rendimenti mensili della BCE)"
+group = "macro"
+role = "voce"
+frequency = "M"
+unit = "punti percentuali"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "derivata"
+pit_policy = "completa"
+release_lag_days = 30
+max_age_days = 100
+expected_type = "P"
+phase = 5
+note = "Rendimento a lungo termine dei titoli di Stato italiani meno quello dei tedeschi, medie mensili della BCE (IRS); calcolato da IRS_IT_10Y e IRS_DE_10Y mese per mese, come noti a ogni data. I dati giornalieri MTS non sono distribuiti gratis"
+  [[series.candidates]]
+  source = "transform"
+  code = "diff"
+  options = { base = "IRS_IT_10Y", minus = "IRS_DE_10Y" }
+
+[[series]]
+id = "IRS_IT_10Y"
+name = "Rendimento a lungo termine dei titoli di Stato italiani (BCE IRS), base di BTP_BUND_SPREAD"
+group = "controllo"
+role = "base"
+of = "BTP_BUND_SPREAD"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 30
+max_age_days = 100
+expected_type = "E"
+phase = 5
+note = "Media mensile dei rendimenti dei titoli di Stato a circa 10 anni, criterio di convergenza del trattato (BCE IRS)"
+  [[series.candidates]]
+  source = "file"
+  code = "IRS M.IT.L.L40.CI.0000.EUR.N.Z"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/IRS/M.IT.L.L40.CI.0000.EUR.N.Z?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m" }
+
+[[series]]
+id = "IRS_DE_10Y"
+name = "Rendimento a lungo termine dei titoli di Stato tedeschi (BCE IRS), base di BTP_BUND_SPREAD"
+group = "controllo"
+role = "base"
+of = "BTP_BUND_SPREAD"
+frequency = "M"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 30
+max_age_days = 100
+expected_type = "E"
+phase = 5
+note = "Media mensile dei rendimenti dei titoli di Stato a circa 10 anni, criterio di convergenza del trattato (BCE IRS)"
+  [[series.candidates]]
+  source = "file"
+  code = "IRS M.DE.L.L40.CI.0000.EUR.N.Z"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/IRS/M.DE.L.L40.CI.0000.EUR.N.Z?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m" }
+
+[[series]]
+id = "EUR_HY_OAS"
+items = ["M43"]
+name = "ICE BofA Euro High Yield Option-Adjusted Spread (BAMLHE00EHYIOAS)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "alfred"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 6
+expected_type = "E"
+phase = 5
+note = "La FRED mostra solo gli ultimi 3 anni, anche nei vintage ALFRED: da lì in avanti lo storico lo accumuliamo noi. Lo storico precedente è EUR_HY_OAS_STORICO"
+  [[series.candidates]]
+  source = "fred"
+  code = "BAMLHE00EHYIOAS"
+  options = { rolling_window = true }
+
+[[series]]
+id = "EUR_HY_OAS_STORICO"
+name = "Euro High Yield OAS, serie storica (copia archiviata della FRED)"
+group = "controllo"
+role = "estensione"
+of = "EUR_HY_OAS"
+frequency = "D"
+unit = "%"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 36500
+expected_type = "E"
+phase = 5
+note = "Copia archiviata (Wayback Machine) del file della FRED: dal 31/12/1997 al 20/02/2024 (sonda del 19/12/2026)"
+  [[series.candidates]]
+  source = "file"
+  code = "BAMLHE00EHYIOAS (copia del 22/02/2024)"
+  options = { url = "https://web.archive.org/web/20240222010752id_/https://fred.stlouisfed.org/data/BAMLHE00EHYIOAS.txt", format = "fred_txt", date_column = "DATE", value_column = "VALUE", date_format = "%Y-%m-%d" }
+
+[[series]]
+id = "VSTOXX"
+items = ["M44"]
+name = "VSTOXX (EURO STOXX 50 Volatility)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "punti indice"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "mercato"
+pit_policy = "completa"
+release_lag_days = 1
+max_age_days = 5
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "STOXX V2TX"
+  options = { url = "https://www.stoxx.com/document/Indices/Current/HistoricalData/h_v2tx.txt", format = "csv", sep = ";", date_column = "Date", value_column = "Indexvalue", date_format = "%d.%m.%Y" }
+
+[[series]]
+id = "CISS"
+items = ["M45"]
+name = "Composite Indicator of Systemic Stress dell'area euro (CISS)"
+group = "macro"
+role = "voce"
+frequency = "D"
+unit = "indice"
+calendar = "source"
+value_kind = "valore"
+pit_mode = "osservato"
+pit_policy = "completa"
+release_lag_days = 7
+max_age_days = 14
+expected_type = "E"
+phase = 5
+  [[series.candidates]]
+  source = "file"
+  code = "CISS D.U2.Z0Z.4F.EC.SS_CIN.IDX"
+  options = { url = "https://data-api.ecb.europa.eu/service/data/CISS/D.U2.Z0Z.4F.EC.SS_CIN.IDX?format=csvdata", format = "csv", date_column = "TIME_PERIOD", value_column = "OBS_VALUE", date_format = "%Y-%m-%d" }

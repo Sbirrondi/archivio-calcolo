@@ -1,0 +1,86 @@
+# Strumenti operativi (fase 5f): le parole dell'app, dell'Excel (strumenti.xlsx) e dei CSV degli strumenti. I valori
+# dell'anagrafica di justETF sono tradotti in [strumenti.valori]; un valore che non è lì resta come lo scrive justETF.
+[strumenti]
+titolo = "Strumenti operativi"
+leggimi = [
+  "Per ogni indice dell'archivio, gli ETF e gli ETC che lo seguono, preferendo la replica fisica, i fondi UCITS e quelli ad accumulazione; uno strumento può servire più voci.",
+  "Anagrafica da justETF (nome, emittente, ISIN, indice replicato, data di lancio, TER, replica, politica dei proventi, copertura valutaria, domicilio, tutte le quotazioni); prezzi di chiusura e distribuzioni da Yahoo Finance, per la quotazione indicata nella colonna Quotazione.",
+  "Indice replicato: quando non è lo stesso indice della serie, la colonna Stesso indice della serie dice No (indice vicino).",
+  "Confronto con la serie: rendimento totale dello strumento (chiusure con le distribuzioni reinvestite alla data di stacco) contro la serie dell'archivio, sull'ultimo giorno comune di ogni mese, nella stessa valuta. Differenza annua = rendimento annuo dello strumento meno quello della serie; tracking error = deviazione standard delle differenze mensili per la radice di 12.",
+  "Il confronto non si fa quando lo strumento è la fonte della serie, quando la valuta di negoziazione è diversa da quella della serie o quando la storia comune è più breve di un anno.",
+  "Il NAV non è nell'archivio: nessuna fonte gratuita lo pubblica in modo affidabile per tutti gli strumenti; il confronto usa i prezzi di chiusura.",
+  "Fogli: Strumenti (uno per riga del registro), Quotazioni (tutte le quotazioni di ogni strumento), Prezzi (chiusure, una colonna per strumento), Distribuzioni (proventi per quota alla data di stacco).",
+]
+
+[strumenti.colonne]
+voce = "Voce"
+serie = "Codice della serie"
+nome_serie = "Serie"
+valuta_serie = "Valuta della serie"
+isin = "ISIN"
+nome = "Strumento"
+emittente = "Emittente"
+indice = "Indice replicato"
+stesso_indice = "Stesso indice della serie"
+ter_pct = "TER (%)"
+replica = "Replica"
+metodo_replica = "Metodo di replica"
+struttura = "Struttura"
+ucits = "UCITS"
+valuta_fondo = "Valuta del fondo"
+copertura_valutaria = "Copertura valutaria"
+distribuzione = "Proventi"
+frequenza_distribuzione = "Frequenza delle distribuzioni"
+domicilio = "Domicilio"
+data_lancio = "Data di lancio"
+quotazione = "Quotazione"
+ticker = "Ticker"
+borsa = "Borsa"
+valuta_quotazione = "Valuta di negoziazione"
+prezzi_dal = "Prezzi dal"
+prezzi_al = "Prezzi al"
+prezzi = "Giorni con prezzo"
+distribuzioni = "Distribuzioni"
+confronto = "Confronto con la serie"
+confronto_dal = "Confronto dal"
+confronto_al = "Confronto al"
+mesi = "Mesi confrontati"
+rendimento_annuo_strumento_pct = "Rendimento annuo dello strumento (%)"
+rendimento_annuo_indice_pct = "Rendimento annuo della serie (%)"
+differenza_annua_pct = "Differenza annua (%)"
+tracking_error_pct = "Tracking error (%)"
+correlazione = "Correlazione"
+
+[strumenti.valori]
+Physical = "Fisica"
+Synthetic = "Sintetica"
+"Full replication" = "Replica completa"
+"Optimized sampling" = "Campionamento ottimizzato"
+Sampling = "Campionamento"
+"Unfunded swap" = "Swap non finanziato"
+"Funded swap" = "Swap finanziato"
+"Physically backed" = "Con sottostante fisico"
+Accumulating = "Ad accumulazione"
+Distributing = "A distribuzione"
+Monthly = "Mensile"
+Quarterly = "Trimestrale"
+"Semi annually" = "Semestrale"
+Annually = "Annuale"
+Yes = "Sì"
+No = "No"
+Ireland = "Irlanda"
+Luxembourg = "Lussemburgo"
+Germany = "Germania"
+France = "Francia"
+Switzerland = "Svizzera"
+Jersey = "Jersey"
+"United Kingdom" = "Regno Unito"
+GBp = "GBX (pence)"
+
+[strumenti.borse]
+LSE = "London Stock Exchange"
+GER = "XETRA"
+AMS = "Euronext Amsterdam"
+PAR = "Euronext Paris"
+MIL = "Borsa Italiana"
+EBS = "SIX Swiss Exchange"

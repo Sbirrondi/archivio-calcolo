@@ -1,0 +1,71 @@
+name: Sonda delle fonti
+
+# Verifica dal vivo le fonti candidate del catalogo e i controlli di un file della cartella config. Non tocca
+# l'archivio. Il rapporto (sonda.json, sonda.md e i campioni dei file) va sul ramo sonda-risultati del progetto
+# privato, riscritto a ogni run: in questo progetto non resta niente.
+
+on:
+  workflow_dispatch:
+    inputs:
+      extra:
+        description: "File dei controlli extra"
+        default: "config/probe.toml"
+        required: false
+      catalogo:
+        description: "Provare anche i candidati del catalogo (sì/no)"
+        default: "sì"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash                     # con pipefail: la maschera dei log non nasconde un errore del comando
+    env:
+      PYTHONPATH: src
+      ARCHIVIO: Sbirrondi/market-data-archive
+      # I log di un progetto pubblico li può leggere chiunque: i numeri con i decimali diventano «…».
+      MASCHERA: 's/[0-9]+[.,][0-9]+/…/g'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa
+        run: "pip install --require-hashes -r requirements.txt --only-binary :all:"
+
+      - name: Sonda
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          EXTRA: ${{ inputs.extra }}
+          CATALOGO: ${{ inputs.catalogo }}
+        run: |
+          altro=()
+          if [ "$CATALOGO" = "no" ]; then altro+=(--senza-catalogo); fi
+          python -m mda.probe --out sonda --extra "$EXTRA" "${altro[@]}" 2>&1 | sed -uE "$MASCHERA"
+
+      - name: Porta il rapporto nel progetto privato
+        if: always()
+        env:
+          TOKEN: ${{ secrets.ARCHIVIO_TOKEN }}
+          RUN: ${{ github.run_id }}
+        run: |
+          test -f sonda/sonda.md || exit 0
+          cd sonda
+          git init -q -b sonda-risultati
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Sonda delle fonti: run $RUN"
+          git -c credential.helper='!f() { echo username=x-access-token; echo "password=$TOKEN"; }; f' \
+            push -q --force "https://github.com/$ARCHIVIO" sonda-risultati

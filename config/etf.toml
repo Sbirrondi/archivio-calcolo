@@ -1,0 +1,516 @@
+# Strumenti operativi (fase 5f): per ogni voce dell'archivio gli ETF e gli ETC quotati che la replicano.
+# Qui ci sono solo l'ISIN, la serie, il simbolo di Yahoo della quotazione da seguire (nella valuta della serie
+# dove esiste) e se il fondo replica lo stesso indice della serie (same_index = true) o un indice vicino (false).
+# Tutto il resto (nome, emittente, indice, TER, replica, distribuzione, copertura, lancio, quotazioni) lo legge
+# il codice da justETF; prezzi e distribuzioni da Yahoo. Ogni riga è stata verificata con la sonda
+# (python -m mda.probe con questo file come extra): pagina justETF dello stesso ISIN, valuta e storia su Yahoo.
+
+[[etf]]  # iShares Core MSCI World UCITS ETF USD (Acc)
+isin = "IE00B4L5Y983"
+series = "MSCI_WORLD"
+yahoo = "IWDA.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI World UCITS ETF 1C
+isin = "IE00BJ0KDQ92"
+series = "MSCI_WORLD"
+yahoo = "XDWD.L"
+same_index = true
+
+[[etf]]  # State Street SPDR MSCI World UCITS ETF USD Unhedged (Acc)
+isin = "IE00BFY0GT14"
+series = "MSCI_WORLD"
+yahoo = "SWRD.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI World Swap UCITS ETF 1C
+isin = "LU0274208692"
+series = "MSCI_WORLD"
+yahoo = "XMWD.L"
+same_index = true
+
+[[etf]]  # iShares MSCI World UCITS ETF (Dist)
+isin = "IE00B0M62Q58"
+series = "MSCI_WORLD"
+yahoo = "IDWR.L"
+same_index = true
+
+[[etf]]  # HSBC MSCI World UCITS ETF USD
+isin = "IE00B4X9L533"
+series = "MSCI_WORLD"
+yahoo = "HMWD.L"
+same_index = true
+
+[[etf]]  # iShares MSCI All Country World UCITS ETF USD (Acc)
+isin = "IE00B6R52259"
+series = "MSCI_ACWI"
+yahoo = "ISAC.L"
+same_index = true
+
+[[etf]]  # State Street SPDR MSCI All Country World UCITS ETF USD Unhedged (Acc)
+isin = "IE00B44Z5B48"
+series = "MSCI_ACWI"
+yahoo = "ACWD.L"
+same_index = true
+
+[[etf]]  # iShares MSCI EM UCITS ETF (Acc)
+isin = "IE00B4L5YC18"
+series = "MSCI_EM"
+yahoo = "IEMA.L"
+same_index = true
+
+[[etf]]  # iShares MSCI EM UCITS ETF (Dist)
+isin = "IE00B0M63177"
+series = "MSCI_EM"
+yahoo = "IDEM.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI Emerging Markets UCITS ETF 1C
+isin = "IE00BTJRMP35"
+series = "MSCI_EM"
+yahoo = "XMME.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI Emerging Markets Swap UCITS ETF 1C
+isin = "LU0292107645"
+series = "MSCI_EM"
+yahoo = "XMMD.L"
+same_index = true
+
+[[etf]]  # State Street SPDR MSCI Emerging Markets UCITS ETF USD
+isin = "IE00B469F816"
+series = "MSCI_EM"
+yahoo = "EMRD.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI World ex USA UCITS ETF 1C
+isin = "IE0006WW1TQ4"
+series = "MSCI_WORLD_EX_USA"
+yahoo = "EXUS.L"
+same_index = true
+
+[[etf]]  # iShares Edge MSCI USA Quality Factor UCITS ETF
+isin = "IE00BD1F4L37"
+series = "MSCI_USA_SN_QUALITY"
+yahoo = "IUQA.L"
+same_index = true
+
+[[etf]]  # iShares Edge MSCI USA Quality Factor UCITS ETF
+isin = "IE00BD1F4L37"
+series = "MSCI_USA_QUALITY"
+yahoo = "IUQA.L"
+same_index = false
+
+[[etf]]  # iShares Edge MSCI USA Momentum Factor UCITS ETF
+isin = "IE00BD1F4N50"
+series = "MSCI_USA_MOMENTUM"
+yahoo = "IUMO.L"
+same_index = true
+
+[[etf]]  # iShares Edge MSCI USA Value Factor UCITS ETF
+isin = "IE00BD1F4M44"
+series = "MSCI_USA_VALUE"
+yahoo = "IUVL.L"
+same_index = false
+
+[[etf]]  # iShares MSCI USA Small Cap ESG Enhanced CTB UCITS ETF USD (Acc)
+isin = "IE00B3VWM098"
+series = "MSCI_USA_SMALL_CAP"
+yahoo = "CUSS.L"
+same_index = false
+
+[[etf]]  # iShares Edge S&P 500 Minimum Volatility UCITS ETF (Acc)
+isin = "IE00B6SPMN59"
+series = "MSCI_USA_MIN_VOL"
+yahoo = "SPMV.L"
+same_index = false
+
+[[etf]]  # State Street SPDR MSCI USA Small Cap Value Weighted UCITS ETF USD
+isin = "IE00BSPLC413"
+series = "MSCI_USA_SC_VALUE_WEIGHTED"
+yahoo = "USSC.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI USA Information Technology UCITS ETF 1D
+isin = "IE00BGQYRS42"
+series = "MSCI_USA_IT"
+yahoo = "XUTC.L"
+same_index = false
+
+[[etf]]  # Xtrackers MSCI USA Financials UCITS ETF 1D
+isin = "IE00BCHWNT26"
+series = "MSCI_USA_FINANCIALS"
+yahoo = "XUFN.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI USA Energy UCITS ETF 1D
+isin = "IE00BCHWNS19"
+series = "MSCI_USA_ENERGY"
+yahoo = "XUEN.L"
+same_index = false
+
+[[etf]]  # Xtrackers MSCI USA Industrials UCITS ETF 1D
+isin = "IE00BCHWNV48"
+series = "MSCI_USA_INDUSTRIALS"
+yahoo = "XUIN.L"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI USA Consumer Discretionary UCITS ETF 1D
+isin = "IE00BGQYRR35"
+series = "MSCI_USA_CONS_DISCR"
+yahoo = "XUCD.L"
+same_index = false
+
+[[etf]]  # iShares Edge MSCI World Quality Factor UCITS ETF (Acc)
+isin = "IE00BP3QZ601"
+series = "MSCI_WORLD_QUALITY"
+yahoo = "IWQU.L"
+same_index = false
+
+[[etf]]  # Xtrackers MSCI World Quality UCITS ETF 1C
+isin = "IE00BL25JL35"
+series = "MSCI_WORLD_QUALITY"
+yahoo = "XDEQ.SW"
+same_index = false
+
+[[etf]]  # iShares Core MSCI Europe UCITS ETF EUR (Acc)
+isin = "IE00B4K48X80"
+series = "MSCI_EUROPE"
+yahoo = "IMAE.AS"
+same_index = true
+
+[[etf]]  # iShares Core MSCI Europe UCITS ETF EUR (Dist)
+isin = "IE00B1YZSC51"
+series = "MSCI_EUROPE"
+yahoo = "IMEU.AS"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI Europe UCITS ETF 1C
+isin = "LU0274209237"
+series = "MSCI_EUROPE"
+yahoo = "XMEU.DE"
+same_index = true
+
+[[etf]]  # iShares Edge MSCI Europe Quality Factor UCITS ETF
+isin = "IE00BQN1K562"
+series = "MSCI_EUROPE_QUALITY"
+yahoo = "CEMQ.DE"
+same_index = false
+
+[[etf]]  # iShares Edge MSCI Europe Momentum Factor UCITS ETF
+isin = "IE00BQN1K786"
+series = "MSCI_EUROPE_MOMENTUM"
+yahoo = "CEMR.DE"
+same_index = true
+
+[[etf]]  # iShares Edge MSCI Europe Value Factor UCITS ETF
+isin = "IE00BQN1K901"
+series = "MSCI_EUROPE_ENH_VALUE"
+yahoo = "CEMS.DE"
+same_index = true
+
+[[etf]]  # iShares Edge MSCI Europe Minimum Volatility UCITS ETF
+isin = "IE00B86MWN23"
+series = "MSCI_EUROPE_MIN_VOL"
+yahoo = "EUN0.DE"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI Europe Small Cap UCITS ETF 1C
+isin = "LU0322253906"
+series = "MSCI_EUROPE_SMALL_CAP"
+yahoo = "XXSC.DE"
+same_index = true
+
+[[etf]]  # State Street SPDR MSCI Europe Small Cap UCITS ETF EUR
+isin = "IE00BKWQ0M75"
+series = "MSCI_EUROPE_SMALL_CAP"
+yahoo = "SMC.PA"
+same_index = true
+
+[[etf]]  # iShares Core MSCI EMU UCITS ETF EUR (Acc)
+isin = "IE00B53QG562"
+series = "MSCI_EMU"
+yahoo = "SXR7.DE"
+same_index = true
+
+[[etf]]  # Xtrackers MSCI EMU UCITS ETF 1D
+isin = "LU0846194776"
+series = "MSCI_EMU"
+yahoo = "XD5E.DE"
+same_index = true
+
+[[etf]]  # iShares MSCI UK UCITS ETF (Acc)
+isin = "IE00B539F030"
+series = "MSCI_UK"
+yahoo = "CSUK.L"
+same_index = true
+
+[[etf]]  # iShares Core S&P 500 UCITS ETF USD (Acc)
+isin = "IE00B5BMR087"
+series = "SP500_TR"
+yahoo = "CSPX.L"
+same_index = true
+
+[[etf]]  # Vanguard S&P 500 UCITS ETF (USD) Accumulating
+isin = "IE00BFMXXD54"
+series = "SP500_TR"
+yahoo = "VUAA.L"
+same_index = true
+
+[[etf]]  # Vanguard S&P 500 UCITS ETF (USD) Distributing
+isin = "IE00B3XXRP09"
+series = "SP500_TR"
+yahoo = "VUSD.L"
+same_index = true
+
+[[etf]]  # State Street SPDR S&P 500 UCITS ETF USD Unhedged (Dist)
+isin = "IE00B6YX5C33"
+series = "SP500_TR"
+yahoo = "SPY5.L"
+same_index = true
+
+[[etf]]  # iShares Core S&P 500 UCITS ETF USD (Dist)
+isin = "IE0031442068"
+series = "SP500_TR"
+yahoo = "IDUS.L"
+same_index = true
+
+[[etf]]  # State Street SPDR S&P 500 Low Volatility UCITS ETF USD
+isin = "IE00B802KR88"
+series = "SP500_LOWVOL_TR"
+yahoo = "LOWV.L"
+same_index = true
+
+[[etf]]  # iShares Diversified Commodity Swap UCITS ETF
+isin = "IE00BDFL4P12"
+series = "BCOM_TR"
+yahoo = "ICOM.L"
+same_index = true
+
+[[etf]]  # Invesco Bloomberg Commodity UCITS ETF Acc
+isin = "IE00BD6FTQ80"
+series = "BCOM_TR"
+yahoo = "CMOD.L"
+same_index = true
+
+[[etf]]  # iShares Physical Gold ETC
+isin = "IE00B4ND3602"
+series = "GOLD_SPOT"
+yahoo = "IGLN.L"
+same_index = true
+
+[[etf]]  # WisdomTree Physical Gold
+isin = "JE00B1VS3770"
+series = "GOLD_SPOT"
+yahoo = "PHAU.L"
+same_index = true
+
+[[etf]]  # Invesco Physical Gold ETC
+isin = "IE00B579F325"
+series = "GOLD_SPOT"
+yahoo = "SGLD.L"
+same_index = true
+
+[[etf]]  # Xetra-Gold
+isin = "DE000A0S9GB0"
+series = "GOLD_SPOT"
+yahoo = "4GLD.DE"
+same_index = true
+
+[[etf]]  # iShares USD High Yield Corporate Bond UCITS ETF USD (Dist)
+isin = "IE00B4PY7Y77"
+series = "US_HY_ETF"
+yahoo = "IHYU.L"
+same_index = true
+
+[[etf]]  # iShares USD High Yield Corporate Bond UCITS ETF USD (Dist)
+isin = "IE00B4PY7Y77"
+series = "US_HY_CORP"
+yahoo = "IHYU.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 20+yr UCITS ETF USD (Dist)
+isin = "IE00BSKRJZ44"
+series = "UST_20Y_ETF"
+yahoo = "IDTL.L"
+same_index = true
+
+[[etf]]  # iShares USD Treasury Bond 20+yr UCITS ETF USD (Acc)
+isin = "IE00BFM6TC58"
+series = "UST_20Y_ETF"
+yahoo = "DTLA.L"
+same_index = true
+
+[[etf]]  # iShares USD Treasury Bond 20+yr UCITS ETF USD (Dist): F55, indice vicino (stesse righe di F17)
+isin = "IE00BSKRJZ44"
+series = "UST_20PLUS"
+yahoo = "IDTL.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 20+yr UCITS ETF USD (Acc): F55, indice vicino (stesse righe di F17)
+isin = "IE00BFM6TC58"
+series = "UST_20PLUS"
+yahoo = "DTLA.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 0-1yr UCITS ETF (Acc)
+isin = "IE00BGSF1X88"
+series = "UST_BILL_0_12M"
+yahoo = "IB01.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 1-3yr UCITS ETF (Dist)
+isin = "IE00B14X4S71"
+series = "UST_1_3Y"
+yahoo = "IDBT.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 1-3yr UCITS ETF (Acc)
+isin = "IE00BYXPSP02"
+series = "UST_1_3Y"
+yahoo = "IBTA.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 3-7yr UCITS ETF (Acc)
+isin = "IE00B3VWN393"
+series = "UST_3_5Y"
+yahoo = "CBU7.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 7-10yr UCITS ETF (Dist)
+isin = "IE00B1FZS798"
+series = "UST_7_10Y"
+yahoo = "IDTM.L"
+same_index = false
+
+[[etf]]  # iShares USD Treasury Bond 7-10yr UCITS ETF (Acc)
+isin = "IE00B3VWN518"
+series = "UST_7_10Y"
+yahoo = "CBU0.L"
+same_index = false
+
+[[etf]]  # iShares USD TIPS UCITS ETF USD (Acc)
+isin = "IE00B1FZSC47"
+series = "TIPS_7_10Y"
+yahoo = "IDTP.L"
+same_index = false
+
+[[etf]]  # iShares USD Corporate Bond UCITS ETF (Dist)
+isin = "IE0032895942"
+series = "US_IG_CORP"
+yahoo = "LQDE.L"
+same_index = false
+
+[[etf]]  # iShares USD Corporate Bond UCITS ETF (Acc)
+isin = "IE00BYXYYJ35"
+series = "US_IG_CORP"
+yahoo = "LQDA.L"
+same_index = false
+
+[[etf]]  # iShares Core Euro Government Bond UCITS ETF (Dist)
+isin = "IE00B4WXJJ64"
+series = "EZ_GOVT"
+yahoo = "EUNH.DE"
+same_index = false
+
+[[etf]]  # Vanguard EUR Eurozone Government Bond UCITS ETF Accumulating
+isin = "IE00BH04GL39"
+series = "EZ_GOVT"
+yahoo = "VGEA.DE"
+same_index = false
+
+[[etf]]  # Xtrackers II Eurozone Government Bond UCITS ETF 1C
+isin = "LU0290355717"
+series = "EZ_GOVT"
+yahoo = "XGLE.DE"
+same_index = false
+
+[[etf]]  # iShares Euro Government Bond 1-3yr UCITS ETF (Dist)
+isin = "IE00B14X4Q57"
+series = "EZ_GOVT_1_3Y"
+yahoo = "IBCA.DE"
+same_index = false
+
+[[etf]]  # Xtrackers Eurozone Government Bond 1-3 UCITS ETF 1C
+isin = "LU0290356871"
+series = "EZ_GOVT_1_3Y"
+yahoo = "DBXP.DE"
+same_index = false
+
+[[etf]]  # Xtrackers II Eurozone Government Bond 7-10 UCITS ETF 1C
+isin = "LU0290357259"
+series = "EZ_GOVT_7_10Y"
+yahoo = "X710.DE"
+same_index = true
+
+[[etf]]  # iShares Euro Government Bond 7-10yr UCITS ETF EUR (Dist)
+isin = "IE00B1FZS806"
+series = "EZ_GOVT_7_10Y"
+yahoo = "IBCM.DE"
+same_index = false
+
+[[etf]]  # iShares Euro Inflation Linked Government Bond UCITS ETF
+isin = "IE00B0M62X26"
+series = "EZ_IL_GOVT"
+yahoo = "IBCI.MI"
+same_index = true
+
+[[etf]]  # iShares Core UK Gilts UCITS ETF
+isin = "IE00B1FZSB30"
+series = "UK_GILTS"
+yahoo = "IGLT.L"
+same_index = false
+
+[[etf]]  # Vanguard U.K. Gilt UCITS ETF (GBP) Distributing
+isin = "IE00B42WWV65"
+series = "UK_GILTS"
+yahoo = "VGOV.L"
+same_index = false
+
+[[etf]]  # iShares UK Gilts 0-5yr UCITS ETF GBP (Dist)
+isin = "IE00B4WXJK79"
+series = "UK_GILTS_1_3Y"
+yahoo = "IGLS.L"
+same_index = false
+
+[[etf]]  # iShares GBP Index-Linked Gilts UCITS ETF
+isin = "IE00B1FZSD53"
+series = "UK_IL_GILTS"
+yahoo = "INXG.L"
+same_index = false
+
+[[etf]]  # iShares Core EUR Corporate Bond UCITS ETF (Dist)
+isin = "IE00B3F81R35"
+series = "EUR_IG_CORP"
+yahoo = "IEAC.L"
+same_index = false
+
+[[etf]]  # Vanguard EUR Corporate Bond UCITS ETF (EUR) Distributing
+isin = "IE00BZ163G84"
+series = "EUR_IG_CORP"
+yahoo = "VECP.DE"
+same_index = false
+
+[[etf]]  # State Street SPDR Bloomberg Euro Corporate Bond UCITS ETF EUR
+isin = "IE00B3T9LM79"
+series = "EUR_IG_CORP"
+yahoo = "SYBC.DE"
+same_index = false
+
+[[etf]]  # iShares EUR High Yield Corporate Bond UCITS ETF EUR (Dist)
+isin = "IE00B66F4759"
+series = "EUR_HY_CORP"
+yahoo = "IHYG.L"
+same_index = false
+
+[[etf]]  # Xtrackers EUR High Yield Corporate Bond UCITS ETF 1D
+isin = "LU1109942653"
+series = "EUR_HY_CORP"
+yahoo = "XHYG.DE"
+same_index = false
+
+[[etf]]  # iShares Core GBP Corporate Bond UCITS ETF
+isin = "IE00B00FV011"
+series = "GBP_IG_CORP"
+yahoo = "SLXX.L"
+same_index = false

@@ -1,0 +1,130 @@
+# Controlli extra della sonda (design §15), oltre a quelli che vengono dai candidati del catalogo.
+# {last_month} diventa il nome inglese del mese scorso (per la pagina mensile dell'ISM).
+
+# Serie FRED che servono alle ricostruzioni della fase 2 e ai casi della fase 4.
+fred_extra = ["DGS1MO", "DGS3MO", "DGS6MO", "DGS1", "DGS2", "DGS3", "DGS5", "DGS7", "DGS10", "DGS20", "DGS30",
+              "DTB3", "DTB6", "DFII5", "DFII7", "DFII10", "DFII20", "BAMLCC0A0CMTRIV", "WEI"]
+
+# Simboli Yahoo da provare oltre ai candidati.
+yahoo_extra = ["XAUUSD=X", "^SP500NTR", "^BCOM"]
+
+# Ricerche di simboli su Yahoo.
+yahoo_search = ["Dow Jones U.S. Select REIT Capped", "XAU USD", "gold spot", "S&P 500 Net Total Return",
+                "S&P 500 Low Volatility Total Return", "Bloomberg Commodity Index Total Return"]
+
+# Copie archiviate (Wayback Machine) delle serie tolte da FRED o ridotte a 3 anni.
+wayback = ["fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2", "fred.stlouisfed.org/data/BAMLH0A0HYM2.txt",
+           "fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLCC0A0CMTRIV", "fred.stlouisfed.org/data/BAMLCC0A0CMTRIV.txt",
+           "research.stlouisfed.org/fred2/data/NAPM.txt", "fred.stlouisfed.org/data/NAPM.txt"]
+
+# File da scaricare e campionare direttamente: CSV dell'OFR FSI (URL usato dal pacchetto ofrapi), zip di tutti i
+# vintage ADS, copie Wayback dello storico HY OAS e della vecchia serie NAPM (ISM), curve GSW della Fed nominale e
+# TIPS (fase 2; link trovati dalla sonda del 28/11/2026: si salvano inizio e fine del file).
+file_sample = ["https://www.financialresearch.gov/financial-stress-index/data/fsi.csv",
+               "https://web.archive.org/web/20251104000000id_/https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2",
+               "https://web.archive.org/web/20231212182755id_/https://fred.stlouisfed.org/data/BAMLH0A0HYM2.txt",
+               "https://web.archive.org/web/20150925023016id_/https://research.stlouisfed.org/fred2/data/NAPM.txt",
+               "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv",
+               "https://www.federalreserve.gov/data/yield-curve-tables/feds200805.csv",
+               # Regola dei TIPS per un CPI non pubblicato (31 CFR parte 356, appendice B), dall'API dell'eCFR.
+               "https://www.ecfr.gov/api/versioner/v1/full/2025-11-01/title-31.xml?part=356",
+               "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-31?part=356",
+               # Le due formule del punto 4(iv) sono immagini (Federal Register del 28/7/2004, ER28JY04.004 e .005).
+               "https://img.federalregister.gov/ER28JY04.004/ER28JY04.004_original_size.png",
+               "https://img.federalregister.gov/ER28JY04.005/ER28JY04.005_original_size.png"]
+
+# Elenco dei file dello zip di tutti i vintage ADS (171 MB): nomi, dimensioni, primo e ultimo file come campioni.
+zip_listing = ["https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/ads/ADS_All_Vintages-zip.zip"]
+
+dbnomics = ["ISM"]
+
+# Anteprima delle ricostruzioni (fase 2): ogni serie synth calcolata dai dati veri come la sua prima notte e
+# confrontata con i suoi ETF di controllo, prima di accendere [synth] enabled (il registro è solo in aggiunta).
+synth_preview = true
+
+# OECD CLI USA, ampiezza aggiustata (tentativo: anche un fallimento è un esito utile).
+sdmx = ["https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/USA.M.LI...AA...H?startPeriod=1950-01&dimensionAtObservation=AllDimensions"]
+
+# Vintage FRED precedenti alla finestra di 3 anni dell'ICE; la data è [probe] old_vintage_date di settings.toml.
+[[fred_vintage_at]]
+code = "BAMLH0A0HYM2"
+
+[[fred_vintage_at]]
+code = "BAMLCC0A0CMTRIV"
+
+# La scansione delle pagine msci.com è tolta: dai server di GitHub le pagine rispondono con una «Challenge
+# Validation» (sonda del 28/11/2026). I codici mancanti si leggono a mano su msci.com.
+
+[[page_links]]
+url = "https://www.financialresearch.gov/financial-stress-index/"
+patterns = ['\.csv', '\.xlsx']
+
+[[page_links]]
+url = "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/ads"
+patterns = ['\.xlsx', '\.zip', '\.csv']
+
+[[page_links]]
+url = "https://www.federalreserve.gov/data/nominal-yield-curve.htm"
+patterns = ['feds200628.*\.csv']
+
+[[page_links]]
+url = "https://www.federalreserve.gov/data/tips-yield-curve-and-inflation-compensation.htm"
+patterns = ['feds200805.*\.csv']
+
+[[page_links]]
+url = "https://www.dallasfed.org/research/wei"
+patterns = ['\.xlsx', '\.csv']
+
+[[page_links]]
+url = "https://wholesale.banking.societegenerale.com/en/prime-services-indices/"
+patterns = ['\.xls', '\.csv', 'ti_screen']
+
+[[page_links]]
+url = "https://www.spdrgoldshares.com/usa/historical-data/"
+patterns = ['\.xls', '\.csv']
+
+[[page_contains]]
+url = "https://wholesale.banking.societegenerale.com/fileadmin/indices_feeds/ti_screen/index.html"
+needles = ["SG Trend"]
+
+[[page_contains]]
+url = "https://www.barclayhedge.com/sg-prime-services-indices/sg-trend-index/"
+needles = ["2024", "2025"]
+
+[[page_contains]]
+url = "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-pmi-reports/pmi/{last_month}/"
+needles = ["PMI"]
+
+[[page_contains]]
+url = "https://www.conference-board.org/topics/us-leading-indicators"
+needles = ["Leading Economic Index"]
+
+# Commissioni annue degli ETF di controllo delle ricostruzioni (fase 2, §9.4): il numero dopo l'etichetta, letto
+# dalla pagina dell'emittente. Quelle che la sonda non legge si inseriscono a mano (B13).
+[[page_number]]
+url = "https://www.ishares.com/us/products/239466/ishares-short-treasury-bond-etf"          # SHV
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
+
+[[page_number]]
+url = "https://www.ishares.com/us/products/239452/ishares-13-year-treasury-bond-etf"        # SHY
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
+
+[[page_number]]
+url = "https://www.ishares.com/us/products/239455/ishares-37-year-treasury-bond-etf"        # IEI
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
+
+[[page_number]]
+url = "https://www.ishares.com/us/products/239456/ishares-710-year-treasury-bond-etf"       # IEF
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
+
+[[page_number]]
+url = "https://www.ishares.com/us/products/239454/ishares-20-year-treasury-bond-etf"        # TLT
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
+
+[[page_number]]
+url = "https://www.ishares.com/us/products/239450/ishares-barclays-05-year-tips-bond-fund"  # STIP
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
+
+[[page_number]]
+url = "https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-1-3-month-t-bill-etf-bil" # BIL
+pattern = 'Expense Ratio.{0,300}?(\d+\.\d+)\s*%'
