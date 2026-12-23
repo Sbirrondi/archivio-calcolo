@@ -31,6 +31,7 @@ from mda.archive.log import check_superset, merge
 from mda.config import load_catalog, load_settings, validate_catalog
 from mda.export import csvzip, excel
 from mda.export import instruments as instruments_export
+from mda.instruments import history as instruments_history
 from mda.instruments import registry as instruments_registry
 from mda.instruments import summary as instruments_summary
 from mda.instruments import update as instruments_update
@@ -255,7 +256,7 @@ def _instrument_entries(arch: Path) -> list:
     entries = []
     root = arch / INSTRUMENTS
     for path in sorted(root.rglob("*.parquet")) if root.exists() else []:
-        if path == root / SUMMARY_FILE:                 # derived every night, like coverage.json: not a log
+        if path.name in (SUMMARY_FILE, instruments_history.EXCLUDED_FILE):   # derived every night, not a log
             continue
         log = pd.read_parquet(path)
         periods = log["period"] if "period" in log else pd.Series(dtype="datetime64[ns]")
@@ -467,15 +468,19 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
     _attempt(h, "tabelle correnti non aggiornate", store.write_current, currents, {s.id: s.frequency for s in specs},
              arch / "current")
 
-    # 5b. The instruments' summary (phase 5f): each register row against its series, for the app and the exports.
+    # 5b. The instruments' summary (phase 5f): each register row against its series, for the app and the exports, once
+    # the values wrong at the source are found (D55).
     made: dict = {}
     if instrument_items:
         def summarize():
+            (arch / INSTRUMENTS).mkdir(parents=True, exist_ok=True)
+            wrong = instruments_history.find(instrument_items, arch / INSTRUMENTS, currents, settings.instruments)
+            wrong.to_parquet(arch / INSTRUMENTS / instruments_history.EXCLUDED_FILE, index=False)
+            h[INSTRUMENTS]["esclusi"] = {isin: int(n) for isin, n in wrong.groupby("isin").size().items()}
             t = instruments_summary.tables(instrument_items, specs, arch / INSTRUMENTS, currents,
                                            texts=instruments_registry.load_texts(),
                                            min_months=settings.validation.min_months)
             files = instruments_export.csv_files(t)
-            (arch / INSTRUMENTS).mkdir(parents=True, exist_ok=True)
             t.summary.to_parquet(arch / INSTRUMENTS / SUMMARY_FILE, index=False)
             made.update(tables=t, csv=files)
         _attempt(h, "riepilogo degli strumenti non aggiornato, restano i file della notte prima", summarize)

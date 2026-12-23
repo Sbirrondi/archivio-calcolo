@@ -1,7 +1,8 @@
 """How closely an instrument follows its series (phase 5f). The listing's total return is its closes with the
 distributions reinvested on their ex-day; the comparison takes the last common day of each month, as the validation of
-the reconstructions does (§9.4): annualized returns and their difference (instrument − series), tracking error
-(standard deviation of the monthly differences · √12) and correlation of the monthly returns."""
+the reconstructions does (§9.4), among the days with a price of their own: annualized returns and their difference
+(instrument − series), tracking error (standard deviation of the monthly differences · √12) and correlation of the
+monthly returns."""
 from __future__ import annotations
 
 import math
@@ -31,7 +32,10 @@ def total_return(closes: pd.Series, distributions: pd.Series | None) -> pd.Serie
 
 def compare(instrument: pd.Series, series: pd.Series) -> dict:
     """mesi, dal, al (the common days), rendimento_annuo_strumento_pct, rendimento_annuo_indice_pct,
-    differenza_annua_pct, tracking_error_pct, correlazione; the numbers need at least two monthly returns."""
+    differenza_annua_pct, tracking_error_pct, correlazione; the numbers need at least two monthly returns. On a day
+    without trades the source repeats the last close: those days are left out for both."""
+    instrument = instrument.sort_index()
+    instrument = instrument[instrument.diff().ne(0)]
     both = pd.concat({"strumento": instrument.astype("float64"), "indice": series.astype("float64")}, axis=1,
                      join="inner").dropna().sort_index()
     both.index = pd.DatetimeIndex(both.index)

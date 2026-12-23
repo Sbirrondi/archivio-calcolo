@@ -4,7 +4,9 @@
   every [instruments] profile_every_days; a row is appended only when a field's value changes, never removed. The
   Yahoo listing's currency, exchange, type and first day come with the prices, from Yahoo.
 - prezzi/<ISIN>.parquet and distribuzioni/<ISIN>.parquet: observation logs (design §7.1) of the listing's closes and
-  of the distributions per share on their ex-day, with the market point-in-time of §7.3.
+  of the distributions per share on their ex-day, with the market point-in-time of §7.3. The last [market] recent_days
+  are read every night, the whole history every full_every_days, as for the series: what the source filled or corrected
+  in the meantime, and a split, come in as new versions.
 
 One instrument that fails is an error of that instrument (an «avviso» in health.json), never of the night; the logs
 only grow, and an integrity problem leaves last night's files as they were."""
@@ -146,11 +148,13 @@ def update(instruments: list[Instrument], specs, root: Path, *, today: date, fet
     for isin in isins:
         errors: list[str] = []
         read_on = (prev.get(isin) or {}).get("profilo_letto_il")
+        whole_on = (prev.get(isin) or {}).get("storia_letta_il")
         if budget_minutes is not None and clock() - started >= budget_minutes * 60:
             postponed += 1
             last = prices[isin]["period"].max() if not prices[isin].empty else None
             per[isin] = {"ok": False, "rinviato": True, "errore": None, "profilo_letto_il": read_on,
-                         "quotazione": listing[isin], "prezzi_aggiunti": 0, "distribuzioni_aggiunte": 0,
+                         "storia_letta_il": whole_on, "quotazione": listing[isin], "prezzi_aggiunti": 0,
+                         "distribuzioni_aggiunte": 0,
                          "ultimo_prezzo": None if last is None else pd.Timestamp(last).date().isoformat()}
             continue
         if _due(read_on, today, int(settings.instruments.profile_every_days)):
@@ -179,7 +183,8 @@ def update(instruments: list[Instrument], specs, root: Path, *, today: date, fet
             errors.append(f"prezzi: i prezzi dell'archivio sono di {other[0]}: un'altra quotazione vuole un registro "
                           f"nuovo")
         else:
-            start = date(1900, 1, 1) if prices[isin].empty else today - timedelta(days=settings.market.recent_days)
+            whole = prices[isin].empty or _due(whole_on, today, int(settings.market.full_every_days))
+            start = date(1900, 1, 1) if whole else today - timedelta(days=settings.market.recent_days)
             try:
                 payload = get_chart(symbol, start)
                 if payload is None:
@@ -200,6 +205,7 @@ def update(instruments: list[Instrument], specs, root: Path, *, today: date, fet
                 prices[isin], added_prices = m.log, m.appended
                 dist[isin], added_dist = md.log, md.appended
                 priced += 1
+                whole_on = today.isoformat() if whole else whole_on
                 profile, _ = merge_profile(profile, isin, {"yahoo_valuta": meta.get("currency"),
                                                            "yahoo_borsa": meta.get("exchange"),
                                                            "yahoo_tipo": meta.get("instrument_type"),
@@ -214,7 +220,7 @@ def update(instruments: list[Instrument], specs, root: Path, *, today: date, fet
 
         last = prices[isin]["period"].max() if not prices[isin].empty else None
         per[isin] = {"ok": not errors, "rinviato": False, "errore": "; ".join(errors) or None,
-                     "profilo_letto_il": read_on,
+                     "profilo_letto_il": read_on, "storia_letta_il": whole_on,
                      "quotazione": symbol, "prezzi_aggiunti": int(added_prices),
                      "distribuzioni_aggiunte": int(added_dist),
                      "ultimo_prezzo": None if last is None else pd.Timestamp(last).date().isoformat()}

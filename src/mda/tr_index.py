@@ -2,7 +2,7 @@
 
 The daily return (close + dividend + capital gain) / previous close - 1 does not change when Yahoo rescales a
 history for a split, because closes and distributions are rescaled together. Levels already in the log are never
-recomputed: new days are chained to the last stored level."""
+recomputed: the days it does not have are chained to the last stored level before them."""
 from __future__ import annotations
 
 import numpy as np
@@ -24,14 +24,15 @@ def build_levels(bars: pd.DataFrame, base: float = 100.0) -> pd.Series:
     return base * (1.0 + r).cumprod()
 
 
-def chain(last_date: pd.Timestamp, last_level: float, bars: pd.DataFrame) -> pd.Series:
-    """Levels of the days after last_date, chained from last_level; the bar of last_date must be in `bars`."""
-    r = daily_returns(bars)
-    last_date = pd.Timestamp(last_date)
-    if last_date not in r.index:
+def extend(stored: pd.Series, bars: pd.DataFrame) -> pd.Series:
+    """Levels of the days of `bars` that `stored` does not have: the new days, and those inside the history that the
+    source gave late. Each is chained from the last stored level before it whose day is in `bars`; the days before the
+    first one have no level."""
+    rebuilt = build_levels(bars)
+    scale = (stored.reindex(rebuilt.index) / rebuilt).ffill()
+    if scale.isna().all():
         raise ValueError("nessuna sovrapposizione")
-    after = r[r.index > last_date]
-    return float(last_level) * (1.0 + after).cumprod()
+    return (rebuilt * scale)[~rebuilt.index.isin(stored.index)].dropna()
 
 
 def compare(log_levels: pd.Series, recomputed: pd.Series, rtol: float) -> list[str]:

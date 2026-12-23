@@ -10,11 +10,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from mda.archive import store
 from mda.instruments import tracking
+from mda.instruments.history import shown
 from mda.instruments.registry import Instrument
-from mda.instruments.update import DIST_DIR, PRICES_DIR, PROFILE_FILE, current_profile, normalize_profile
-from mda.pit import as_of
+from mda.instruments.update import PROFILE_FILE, current_profile, normalize_profile
 
 COLUMNS = ["voce", "serie", "nome_serie", "valuta_serie",
            "isin", "nome", "emittente", "indice", "stesso_indice", "ter_pct", "replica", "metodo_replica", "struttura",
@@ -36,12 +35,10 @@ def read_profile(root: Path) -> dict[str, dict[str, str]]:
     return current_profile(normalize_profile(pd.read_parquet(path))) if path.exists() else {}
 
 
-def history(root: Path, isin: str) -> tuple[pd.Series, pd.Series]:
-    """The listing's closes and distributions per share, as known today."""
-    root = Path(root)
-    closes = as_of(store.read_log(root / PRICES_DIR / f"{isin}.parquet"), None).astype("float64")
-    paid = as_of(store.read_log(root / DIST_DIR / f"{isin}.parquet"), None).astype("float64")
-    return closes, paid
+def _reinvested(closes: pd.Series, paid: pd.Series) -> pd.Series:
+    """The total return, for a fund that distributes from the first distribution known: before it the source has the
+    closes and not what the fund paid (no European listing has any before 2013), and the return would be too low."""
+    return tracking.total_return(closes[closes.index >= paid.index.min()] if len(paid) else closes, paid)
 
 
 def _unique(isins) -> list[str]:
@@ -92,7 +89,7 @@ def build(instruments: list[Instrument], specs, root: Path, currents: dict[str, 
         spec = by_id.get(inst.series)
         p = profile.get(inst.isin, {})
         if inst.isin not in histories:
-            histories[inst.isin] = history(root, inst.isin)
+            histories[inst.isin] = shown(root, inst.isin)
         closes, paid = histories[inst.isin]
         currency = p.get("yahoo_valuta")
         venue = exchanges.get(p.get("yahoo_borsa"), p.get("yahoo_borsa"))
@@ -120,7 +117,7 @@ def build(instruments: list[Instrument], specs, root: Path, currents: dict[str, 
         elif (currency or "").upper() != spec.currency.upper():
             row["confronto"] = f"valuta diversa ({currency or 'non nota'})"
         else:
-            result = tracking.compare(tracking.total_return(closes, paid), series)
+            result = tracking.compare(_reinvested(closes, paid), series)
             row.update({"confronto_dal": result["dal"], "confronto_al": result["al"], "mesi": result["mesi"]})
             if result["mesi"] < min_months:
                 row["confronto"] = f"storia breve ({_months(result['mesi'])})"
@@ -151,7 +148,7 @@ def listings(root: Path, isins) -> pd.DataFrame:
 def prices(root: Path, isins) -> pd.DataFrame:
     """The closes of the listings, one column per ISIN, one row per day of any of them."""
     isins = _unique(isins)
-    cols = {isin: history(root, isin)[0] for isin in isins}
+    cols = {isin: shown(root, isin)[0] for isin in isins}
     wide = pd.concat(cols, axis=1, sort=True) if cols else pd.DataFrame()
     wide = wide.reindex(columns=isins)
     wide.index = pd.DatetimeIndex(wide.index, name="data")
@@ -162,7 +159,7 @@ def distributions(root: Path, isins) -> pd.DataFrame:
     """The distributions per share on their ex-day: isin, data, importo."""
     frames = []
     for isin in _unique(isins):
-        paid = history(root, isin)[1]
+        paid = shown(root, isin)[1]
         if len(paid):
             frames.append(pd.DataFrame({"isin": isin, "data": pd.DatetimeIndex(paid.index), "importo": paid.to_numpy()}))
     if not frames:
@@ -174,8 +171,8 @@ def distributions(root: Path, isins) -> pd.DataFrame:
 def rebased(root: Path, isin: str, series: pd.Series) -> pd.DataFrame:
     """The instrument's total return and its series over their common days, both 100 on the first: data, strumento,
     indice (empty without common days)."""
-    closes, paid = history(root, isin)
-    both = pd.concat({"strumento": tracking.total_return(closes, paid), "indice": series.astype("float64")}, axis=1,
+    closes, paid = shown(root, isin)
+    both = pd.concat({"strumento": _reinvested(closes, paid), "indice": series.astype("float64")}, axis=1,
                      join="inner").dropna().sort_index()
     if both.empty:
         return pd.DataFrame({"data": pd.Series(dtype="datetime64[ns]"), "strumento": pd.Series(dtype="float64"),

@@ -148,3 +148,6 @@ pit_default_years = 1         # pagina Point-in-time: la data proposta è l'ulti
 justetf_pause_seconds = 3           # pausa tra due pagine di justETF (sonda e run notturna)
 profile_every_days = 7              # l'anagrafica degli strumenti si rilegge da justETF ogni 7 giorni
 budget_minutes = 15                 # tempo massimo per gli strumenti in una notte: gli altri passano alla notte dopo
+close_gap_pct = 6                   # una chiusura più lontana di così dalla serie, nei giorni vicini, è sbagliata alla fonte (D55)
+close_level_days = 5                # giorni buoni che danno il rapporto abituale tra lo strumento e la serie
+distribution_repeat_days = 7        # lo stesso importo entro questi giorni è una distribuzione data due volte

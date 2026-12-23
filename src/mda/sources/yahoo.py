@@ -144,12 +144,12 @@ def fetch(spec, cand, log: pd.DataFrame, ctx) -> FetchResult | FetchFailure:
     else:
         stored = as_of(log, None)
         try:
-            levels = tr_index.chain(stored.index.max(), stored.iloc[-1], bars)
+            levels = tr_index.extend(stored, bars)
         except ValueError:
-            return FetchFailure(spec.id, source, "nessuna sovrapposizione con l'ultimo giorno del registro "
-                                f"({stored.index.max().date().isoformat()}): serve uno scarico più lungo", urls)
+            return FetchFailure(spec.id, source, "nessuna sovrapposizione con il registro (ultimo giorno "
+                                f"{stored.index.max().date().isoformat()}): serve uno scarico più lungo", urls)
         if full:
             warnings = tr_index.compare(stored, tr_index.build_levels(bars), ctx.settings.archive.value_rtol)
-    rows = pd.DataFrame({"period": levels.index.astype("datetime64[ns]"), "value": levels.to_numpy(),
-                         "known_from": levels.index.astype("datetime64[ns]"), "pit": "mercato"})
+    rows = market_candidates(pd.DataFrame({"period": levels.index.astype("datetime64[ns]"), "value": levels.to_numpy()}),
+                             log, fetch_day)
     return FetchResult(spec.id, rows, source, urls, exact=False, warnings=warnings)

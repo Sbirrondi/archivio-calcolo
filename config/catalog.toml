@@ -2629,6 +2629,7 @@ max_age_days = 5
 expected_type = "P"
 phase = 5
 note = "Proxy: ETF iShares Core € Govt Bond (EUNH), rendimento totale. L'indice MSCI non è scaricabile gratis"
+exclude = [{ dal = 2008-01-01, al = 2013-06-25, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
   [[series.candidates]]
   source = "yahoo"
   code = "EUNH.DE"
@@ -2701,6 +2702,7 @@ max_age_days = 5
 expected_type = "P"
 phase = 5
 note = "Proxy: ETF iShares £ Index-Linked Gilts (INXG), rendimento totale. L'indice MSCI non è scaricabile gratis"
+exclude = [{ dal = 2008-01-01, al = 2013-04-23, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
   [[series.candidates]]
   source = "yahoo"
   code = "INXG.L"
@@ -2725,6 +2727,7 @@ max_age_days = 5
 expected_type = "P"
 phase = 5
 note = "Proxy: ETF iShares Core € Corp Bond (IEAC), rendimento totale. L'indice MSCI non è scaricabile gratis"
+exclude = [{ dal = 2008-01-01, al = 2013-06-25, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
   [[series.candidates]]
   source = "yahoo"
   code = "IEAC.L"
@@ -2749,6 +2752,7 @@ max_age_days = 5
 expected_type = "P"
 phase = 5
 note = "Proxy: ETF iShares € High Yield Corp Bond (IHYG), rendimento totale. L'indice MSCI non è scaricabile gratis"
+exclude = [{ dal = 2008-01-01, al = 2013-02-19, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
   [[series.candidates]]
   source = "yahoo"
   code = "IHYG.L"
@@ -2773,6 +2777,7 @@ max_age_days = 5
 expected_type = "P"
 phase = 5
 note = "Proxy: ETF iShares Core £ Corp Bond (SLXX), rendimento totale. L'indice MSCI non è scaricabile gratis"
+exclude = [{ dal = 2008-01-01, al = 2013-02-19, motivo = "Yahoo non ha le distribuzioni dell'ETF fino a questa data: il rendimento totale sarebbe troppo basso, D56" }]
   [[series.candidates]]
   source = "yahoo"
   code = "SLXX.L"
