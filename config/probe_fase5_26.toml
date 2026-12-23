@@ -1,0 +1,7 @@
+# Fase 5, sonda 26 (23/12/2026): l'uscita del LEI americano di ottobre 2026 (D60), dalle copie della pagina pubblica.
+
+whole_sample = [
+  "https://web.archive.org/web/20261101022544id_/https://www.conference-board.org/topics/us-leading-indicators/",
+  "https://web.archive.org/web/20261106104411id_/https://www.conference-board.org/topics/us-leading-indicators/index.cfm",
+  "https://web.archive.org/web/20261115221837id_/https://www.conference-board.org/topics/us-leading-indicators/",
+]
