@@ -1,0 +1,17 @@
+# Sonda del 23/12/2026 (5g, licenze). Due domande:
+# - AQR scrive le condizioni d'uso dei suoi dati in una scheda del file che la notte scarica già: qui il file intero;
+# - i dati ufficiali degli Stati Uniti che oggi leggiamo da FRED si possono prendere dagli enti che li pubblicano.
+
+whole_sample = [
+  "https://images.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Time-Series-Momentum-Factors-Monthly.xlsx",
+]
+
+file_sample = [
+  "https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0",
+  "https://api.bls.gov/publicAPI/v1/timeseries/data/LNS14000000",
+  "https://www.eia.gov/dnav/pet/hist_xls/RWTCd.xls",
+  "https://oui.doleta.gov/unemploy/csv/ar539.csv",
+  "https://www.chicagofed.org/-/media/publications/nfci/nfci-data-series-csv.csv",
+  "https://markets.newyorkfed.org/api/rp/reverserepo/propositions/search.json?startDate=2026-11-01",
+  "https://www.dallasfed.org/-/media/documents/research/wei/weekly-economic-index.xlsx",
+]
