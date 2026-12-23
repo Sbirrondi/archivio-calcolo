@@ -1,0 +1,32 @@
+# Sonda della fase 5 (23/12/2026): storia prima del 2013 per le voci obbligazionarie che oggi cominciano dalla prima
+# distribuzione nota a Yahoo (D56), con fondi ad accumulazione, che non ne hanno bisogno; e la pagina del LEI (M14, M46).
+# Si lancia dal workflow «Sonda delle fonti» con extra = config/probe_fase5_14.toml e catalogo = no.
+
+# Quali simboli di Yahoo portano questi ISIN: F64, F65 (due candidati), F67 e il gemello di F61.
+yahoo_search = ["GB00B45Q9038", "IE00B04FFJ44", "LU0478205379", "IE00B1S74Q32", "LU0290355717"]
+
+# Profondità e giorni anomali delle quotazioni già note.
+etf_check = ["XBLC.DE", "XGLE.DE", "D5BG.DE"]
+
+# Copie archiviate dei file della FRED con gli indici ICE BofA a rendimento totale: high yield in euro (F66),
+# high yield USA (F16, F59) e corporate USA (F06). Oggi la FRED ne dà solo gli ultimi tre anni.
+wayback = [
+  "fred.stlouisfed.org/data/BAMLHE00EHYITRIV.txt",
+  "fred.stlouisfed.org/data/BAMLHYH0A0HYM2TRIV.txt",
+  "fred.stlouisfed.org/data/BAMLCC0A0CMTRIV.txt",
+]
+
+# Il testo della pagina del Conference Board, per il lettore del LEI raccolto in avanti.
+whole_sample = [
+  "https://www.conference-board.org/topics/us-leading-indicators",
+  "https://www.conference-board.org/topics/us-leading-indicators/press",
+]
+
+[[page_links]]
+url = "https://www.conference-board.org/topics/us-leading-indicators"
+patterns = ["pdf", "press", "technical"]
+
+[[etf]]                                     # Xtrackers II EUR Corporate Bond UCITS ETF 1C, ad accumulazione dal 2010
+isin = "LU0478205379"
+series = "EUR_IG_CORP"
+yahoo = "XBLC.DE"
