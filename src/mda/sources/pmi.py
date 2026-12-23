@@ -151,13 +151,20 @@ def _rows(found: list[tuple[pd.Timestamp, float, pd.Timestamp]]) -> pd.DataFrame
                          "pit": pd.Series(["vintage"] * len(found), dtype="object")})
 
 
+def _page(url: str, ctx) -> bytes:
+    """The content of a page of the site, after a pause unless this run has already read it."""
+    if url not in ctx.cache:
+        ctx.sleep(ctx.settings.http.pmi_pause_seconds)
+    return download(url, ctx)
+
+
 def fetch(spec, cand, log: pd.DataFrame, ctx) -> FetchResult | FetchFailure:
     """Candidate rows of a PMI series; code = the exact title of its final release, options.headline = the phrases
     that name the index."""
     title, phrases = cand.code, list(cand.options["headline"])
     source, urls = f"pmi:{title}", [LIST_URL]
     try:
-        releases = parse_list(download(LIST_URL, ctx).decode("utf-8", errors="replace"))
+        releases = parse_list(_page(LIST_URL, ctx).decode("utf-8", errors="replace"))
     except HttpError as exc:
         return FetchFailure(spec.id, source, f"pagina dei comunicati di S&P Global non scaricabile: {exc}", urls)
     except ValueError as exc:
@@ -170,7 +177,7 @@ def fetch(spec, cand, log: pd.DataFrame, ctx) -> FetchResult | FetchFailure:
         url = RELEASE_URL.format(id=r.id)
         urls.append(url)
         try:
-            period, value = parse_release(pdf_text(download(url, ctx)), title=title, phrases=phrases,
+            period, value = parse_release(pdf_text(_page(url, ctx)), title=title, phrases=phrases,
                                           released=r.released)
         except (HttpError, ValueError) as exc:
             problems.append(f"comunicato «{title}» del {r.released:%d/%m/%Y}: {exc}")

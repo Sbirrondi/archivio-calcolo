@@ -25,6 +25,7 @@ msci_chunk_years = 0                # 0 = una sola richiesta per indice
 [http]
 timeout_seconds = 30
 retries = 4
+pmi_pause_seconds = 3               # pausa prima di ogni pagina di S&P Global: chi legge troppo in fretta riceve HTTP 202
 
 [health]
 fail_nights_critical = 3            # notti di fila con un modulo fallito prima dell'allarme critico (§11)
