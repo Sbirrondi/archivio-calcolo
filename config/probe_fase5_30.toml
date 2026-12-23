@@ -1,0 +1,16 @@
+# Sonda del 23/12/2026: gli ultimi giorni su Yahoo. Alle quotazioni americane mancava il 22/12, a quelle europee il 18 e
+# in parte il 21: qui si vedono le risposte intere degli ultimi giorni, con la stessa richiesta della notte e con altre
+# due forme (range e intervallo orario), per capire se il giorno c'è altrove nella stessa fonte.
+
+whole_sample = [
+  "https://query2.finance.yahoo.com/v8/finance/chart/LQD?period1=1796083200&period2=1798761600&interval=1d&includePrePost=false&events=div%2Csplits%2CcapitalGains",
+  "https://query1.finance.yahoo.com/v8/finance/chart/LQD?period1=1796083200&period2=1798761600&interval=1d&includePrePost=false&events=div%2Csplits%2CcapitalGains",
+  "https://query2.finance.yahoo.com/v8/finance/chart/LQD?range=1mo&interval=1d",
+  "https://query2.finance.yahoo.com/v8/finance/chart/LQD?range=1mo&interval=1h",
+  "https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=1796083200&period2=1798761600&interval=1d&includePrePost=false",
+  "https://query2.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=1mo&interval=1h",
+  "https://query2.finance.yahoo.com/v8/finance/chart/IWDA.L?range=1mo&interval=1d",
+  "https://query2.finance.yahoo.com/v8/finance/chart/IWDA.L?range=1mo&interval=1h",
+  "https://query2.finance.yahoo.com/v8/finance/chart/EUNH.DE?range=1mo&interval=1d",
+  "https://query2.finance.yahoo.com/v8/finance/chart/EUNH.DE?range=1mo&interval=1h",
+]
