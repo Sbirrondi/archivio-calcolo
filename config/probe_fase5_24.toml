@@ -1,0 +1,26 @@
+# Fase 5, sonda 24 (23/12/2026): i documenti del LEI americano che mancano tra il 2012 e il 2014, dagli elenchi
+# dell'archivio web letti dalla sonda 22 (D60). Il testo di ogni PDF serve a provare il lettore.
+
+pdf_text = [
+  "https://web.archive.org/web/20130721175523id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4485_1337271360.pdf",
+  "https://web.archive.org/web/20130621011300id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4573_1345190150.pdf",
+  "https://web.archive.org/web/20130718014219id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4598_1348129105.pdf",
+  "https://web.archive.org/web/20130722154956id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4622_1350549814.pdf",
+  "https://web.archive.org/web/20130622064258id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4660_1353489517.pdf",
+  "https://web.archive.org/web/20210624094120id_/https://www.conference-board.org/pdf_free/press/PressPDF_4737_1361439006.pdf",
+  "https://web.archive.org/web/20210624093202id_/https://www.conference-board.org/pdf_free/press/TechnicalPDF_4818_1368778972.pdf",
+  "https://web.archive.org/web/20150615154157id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4850_1371717637.pdf",
+  "https://web.archive.org/web/20130903084644id_/http://www.conference-board.org:80/pdf_free/press/TechnicalPDF_4915_1377160732.pdf",
+  "https://web.archive.org/web/20150613090937id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_4943_1379579018.pdf",
+  "https://web.archive.org/web/20231121104703id_/https://www.conference-board.org/pdf_free/press/TechnicalPDF_4995_1383730319.pdf",
+  "https://web.archive.org/web/20131210013335id_/http://www.conference-board.org/pdf_free/press/PressPDF_5017_1385543894.pdf",
+  "https://web.archive.org/web/20191019170320id_/https://www.conference-board.org/pdf_free/press/PressPDF_5041_1387445850.pdf",
+  "https://web.archive.org/web/20140331093140id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_5073_1390470620.pdf",
+  "https://web.archive.org/web/20140312084143id_/http://www.conference-board.org:80/pdf_free/press/TechnicalPDF_5099_1392885726.pdf",
+  "https://web.archive.org/web/20240626143916id_/https://www.conference-board.org/pdf_free/press/PressPDF_5132_1395304077.pdf",
+  "https://web.archive.org/web/20140822002645id_/http://www.conference-board.org/pdf_free/press/TechnicalPDF_5161_1398068405.pdf",
+  "https://web.archive.org/web/20240702170425id_/https://www.conference-board.org/pdf_free/press/PressPDF_5241_1405674010.pdf",
+  "https://web.archive.org/web/20191014032126id_/https://www.conference-board.org/pdf_free/press/PressPDF_5260_1408610206.pdf",
+  "https://web.archive.org/web/20260601050018id_/https://www.conference-board.org/pdf_free/press/TechnicalPDF_5308_1414054804.pdf",
+  "https://web.archive.org/web/20191014035036id_/https://www.conference-board.org/pdf_free/press/TechnicalPDF_5347_1418896809.pdf",
+]
