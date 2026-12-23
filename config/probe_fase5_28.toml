@@ -1,0 +1,27 @@
+# Sonda della fase 5f (23/12/2026), secondo giro: valuta e storia dei simboli che Yahoo ha dato per ISIN nel primo
+# (config/probe_fase5_27.toml), e gli ETF sull'MSCI USA per F36 (nessun ETF replica l'MSCI USA 500).
+
+[[etf]]  # F05/F56: iShares USD TIPS 0-5 UCITS ETF USD (Acc)
+isin = "IE000JXFRNI0"
+series = "TIPS_1_5Y"
+yahoo = "TI5A.AS"
+
+[[etf]]  # F14: iMGP DBi Managed Futures Fund R USD UCITS ETF
+isin = "LU2951555585"
+series = "SG_TREND"
+yahoo = "DBMF.PA"
+
+[[etf]]  # F44: UBS Factor MSCI EMU Quality Screened UCITS ETF EUR dis
+isin = "LU1215451524"
+series = "MSCI_EMU_QUALITY"
+yahoo = "UIM2.DE"
+
+[[etf]]  # F36: iShares MSCI USA UCITS ETF (Acc)
+isin = "IE00B52SFT06"
+series = "MSCI_USA_500"
+yahoo = "CSUS.L"
+
+[[etf]]  # F36: Xtrackers MSCI USA UCITS ETF 1C
+isin = "IE00BJ0KDR00"
+series = "MSCI_USA_500"
+yahoo = "XD9U.L"
