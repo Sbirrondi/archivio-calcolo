@@ -34,14 +34,16 @@ def _frame(rows: pd.DataFrame) -> pd.DataFrame:
 def assign_alfred_quality(rows: pd.DataFrame, frequency: str, release_lag_days: int) -> pd.DataFrame:
     """ALFRED rows (known_from = realtime_start) with the first-vintage rule of §7.2: V0 is the earliest known_from;
     a period whose first row is known from V0 but would have been released well before V0 (end of period plus the lag)
-    becomes `stimato`, known from that estimated day. Every other row is `vintage`."""
+    becomes `stimato`, known from that estimated day. Every other row is `vintage`. Rows without a value (D70) do not
+    count for V0 nor as a first row."""
     out = _frame(rows).sort_values(["period", "known_from"], kind="mergesort").reset_index(drop=True)
     out["pit"] = "vintage"
     if out.empty:
         return out
-    v0 = out["known_from"].min()
+    valued = out["value"].notna()
+    v0 = out.loc[valued, "known_from"].min()
     estimate = _period_ends(out["period"], frequency) + pd.Timedelta(days=release_lag_days)
-    first_row = ~out["period"].duplicated(keep="first")
+    first_row = valued & ~out["period"].where(valued).duplicated(keep="first")
     old = first_row & (out["known_from"] == v0) & (estimate < v0)
     out.loc[old, "pit"] = "stimato"
     out.loc[old, "known_from"] = estimate[old]
@@ -87,8 +89,9 @@ def market_candidates(rows: pd.DataFrame, log: pd.DataFrame, fetch_day: pd.Times
 
 def as_of(log: pd.DataFrame, when: date | str | None, *, strict: bool = False,
           release_time_et: str | None = None) -> pd.Series:
-    """The series as known on `when` (None: the latest version), indexed by period. With `strict`, a value released
-    on `when` itself counts only if its release time is known and before the 16:00 New York close."""
+    """The series as known on `when` (None: the latest version), indexed by period, without the values the source had
+    taken back by then (D70). With `strict`, a value released on `when` itself counts only if its release time is
+    known and before the 16:00 New York close."""
     if log is None or log.empty:
         return pd.Series(dtype="float64", name="value")
     log = log.sort_values(["period", "known_from"], kind="mergesort")
@@ -99,6 +102,7 @@ def as_of(log: pd.DataFrame, when: date | str | None, *, strict: bool = False,
         else:
             log = log[log["known_from"] <= day]
     latest = log.groupby("period", sort=True).tail(1)
+    latest = latest[latest["value"].notna()]
     return pd.Series(latest["value"].to_numpy(), index=pd.DatetimeIndex(latest["period"], name="period"), name="value")
 
 

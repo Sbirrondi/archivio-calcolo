@@ -1,7 +1,8 @@
 """The observation log: the archive's source of truth, append-only (design §7.1).
 
 A row says: for `period`, `value` is known from `known_from` on. Rows are never changed or removed; a revision
-is a new row with a later `known_from`. A period missing from a download is not a deletion."""
+is a new row with a later `known_from`. A period missing from a download is not a deletion. A row without a value
+(NaN) says that from `known_from` on the source no longer publishes the value it had published (D70)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -41,7 +42,7 @@ def normalize_log(log: pd.DataFrame) -> pd.DataFrame:
     return out.sort_values(["period", "known_from"], kind="mergesort").reset_index(drop=True)
 
 
-def _clean(rows: pd.DataFrame) -> pd.DataFrame:
+def _clean(rows: pd.DataFrame, withdrawals: bool) -> pd.DataFrame:
     if rows is None or rows.empty:
         return pd.DataFrame(columns=["period", "value", "known_from", "pit"])
     df = pd.DataFrame({
@@ -50,18 +51,23 @@ def _clean(rows: pd.DataFrame) -> pd.DataFrame:
         "known_from": pd.to_datetime(rows["known_from"]).astype("datetime64[ns]"),
         "pit": rows["pit"].astype("object"),
     })
-    df = df[np.isfinite(df["value"]) & df["period"].notna() & df["known_from"].notna()]
+    usable = np.isfinite(df["value"]) | (rows["value"].isna() if withdrawals else False)
+    df = df[usable & df["period"].notna() & df["known_from"].notna()]
     df = df.drop_duplicates(["period", "known_from"], keep="last")
     return df.sort_values(["period", "known_from"], kind="mergesort").reset_index(drop=True)
 
 
 def merge(old: pd.DataFrame, rows: pd.DataFrame, *, source: str, fetched_at: pd.Timestamp, exact: bool,
-          rtol: float) -> MergeResult:
+          rtol: float, withdrawals: bool = False) -> MergeResult:
     """Append the candidate rows that are new information (design §7.1): a first value for a period, or a value
     that differs from the last known one with a later known_from. A different value with a known_from that is not
-    later is a conflict: skipped and counted."""
+    later is a conflict: skipped and counted.
+
+    With `withdrawals` (D70) a candidate without a value says that the source has taken the value back: it is news
+    only after a value and later than everything the log knows of the period. Without it, such rows are dropped: an
+    empty cell or an unreadable number is not a withdrawal."""
     old = normalize_log(old)
-    cand = _clean(rows)
+    cand = _clean(rows, withdrawals)
     if cand.empty:
         return MergeResult(old, 0, 0)
     if len(old):
@@ -80,7 +86,8 @@ def merge(old: pd.DataFrame, rows: pd.DataFrame, *, source: str, fetched_at: pd.
         v, w = in_force["value"].to_numpy(), in_force["value_log"].to_numpy()
         with np.errstate(invalid="ignore"):
             same = (v == w) if exact else np.abs(v - w) <= rtol * np.maximum(np.abs(v), np.abs(w))
-        cand = cand[~(inside & same)].reset_index(drop=True)
+        # A withdrawal inside the known history (the value came back before the log saw it) is not news either.
+        cand = cand[~(inside & (same | np.isnan(v)))].reset_index(drop=True)
         if cand.empty:
             return MergeResult(old, 0, 0)
 
@@ -106,6 +113,8 @@ def merge(old: pd.DataFrame, rows: pd.DataFrame, *, source: str, fetched_at: pd.
         cur_k = last_known.get(p)
         for i in range(s, e):
             v, k = values[i], knowns[i]
+            if v != v and (cur_v is None or cur_v != cur_v):          # no value, and none to take back
+                continue
             if cur_v is not None:
                 same = (v == cur_v) if exact else abs(v - cur_v) <= rtol * max(abs(v), abs(cur_v))
                 if same:

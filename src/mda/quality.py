@@ -9,7 +9,7 @@ import pandas as pd
 
 from mda import calendar
 
-KINDS = ("freschezza", "buchi", "salto", "valore", "conflitto", "avviso_fonte", "revisione", "controllo",
+KINDS = ("freschezza", "buchi", "salto", "valore", "conflitto", "avviso_fonte", "revisione", "ritirati", "controllo",
          "validazione")
 GLOBAL_CLOSED = ((1, 1), (12, 25))      # days MSCI-style weekday calendars do not calculate
 
@@ -110,3 +110,12 @@ def check_old_revisions(spec, appended: pd.DataFrame, log_before: pd.DataFrame, 
         return []
     return [Issue(spec.id, "revisione", "avviso", f"{len(old)} periodi più vecchi di {years} anni rivisti "
                                                   f"(il primo: {pd.Timestamp(old['period'].min()).date().isoformat()})")]
+
+
+def check_withdrawn(spec, appended: pd.DataFrame) -> list[Issue]:
+    """Values that the source has taken back, as the log learned tonight (D70)."""
+    gone = appended.loc[appended["value"].isna(), "period"]
+    if gone.empty:
+        return []
+    return [Issue(spec.id, "ritirati", "avviso", f"{len(gone)} valori ritirati dalla fonte (il primo: "
+                                                 f"{pd.Timestamp(gone.min()).date().isoformat()})")]

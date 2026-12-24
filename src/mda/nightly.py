@@ -382,7 +382,7 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
                 health.record(h, spec.id, module, False, error=refused)
             else:
                 m = merge(logs[spec.id], res.rows, source=res.source, fetched_at=fetched_at, exact=res.exact,
-                          rtol=settings.archive.value_rtol)
+                          rtol=settings.archive.value_rtol, withdrawals=res.withdrawals)
                 logs[spec.id], results[spec.id] = m.log, res
                 appended[spec.id], conflicts[spec.id] = m.appended, m.conflicts
                 fresh[spec.id] = (res.source, list(res.urls))
@@ -419,7 +419,7 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
             rows = yoy_log(logs[base], periods=int(cand.options.get("periods", 12))) if cand.code == "yoy" else \
                 diff_log(logs[base], logs[minus])
             m = merge(logs[spec.id], rows, source=source, fetched_at=fetched_at, exact=False,
-                      rtol=settings.archive.value_rtol)
+                      rtol=settings.archive.value_rtol, withdrawals=True)
             logs[spec.id], appended[spec.id], conflicts[spec.id] = m.log, m.appended, m.conflicts
             stale = [b for b in bases if not h["series"].get(b, {}).get("ok", False)]
             ok = not stale
@@ -508,8 +508,9 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
                        lambda: quality.check_values(spec, cur, today)]
         if appended.get(spec.id):
             new_rows = logs[spec.id][logs[spec.id]["fetched_at"] == fetched_at]
-            checks.append(lambda: quality.check_old_revisions(spec, new_rows, before[spec.id], today,
-                                                              settings.health.old_revision_years))
+            checks += [lambda: quality.check_old_revisions(spec, new_rows, before[spec.id], today,
+                                                           settings.health.old_revision_years),
+                       lambda: quality.check_withdrawn(spec, new_rows)]
         for check in checks:
             try:
                 found = check()

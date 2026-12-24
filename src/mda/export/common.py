@@ -60,6 +60,7 @@ def readme_lines(generated_at: str, data_asof: str) -> list[str]:
     lines += [f"  {k} — {v}" for k, v in TYPE_LEGEND]
     lines += ["", "Qualità della data di pubblicazione (point-in-time):"]
     lines += [f"  {k} — {v}" for k, v in PIT_LEGEND]
+    lines += ["", "Una riga dei vintage senza valore: la fonte ha ritirato il valore dal giorno in noto_dal."]
     lines += ["", "Fogli: Catalogo (tutte le serie); Finanziarie_G (le voci finanziarie, giornaliere); Macro_G, "
                   "Macro_S, Macro_M (indicatori per frequenza); Controlli_* (ETF di controllo, varianti, basi); "
                   "Date_pubblicazione (prima pubblicazione di ogni periodo); Vintage (tutte le revisioni).",

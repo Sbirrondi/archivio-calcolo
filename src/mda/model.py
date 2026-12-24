@@ -25,6 +25,7 @@ class FetchResult:
     exact: bool                   # True: compare values exactly (text sources)
     current: pd.DataFrame | None = None   # period, value: full current vintage (first-release policy)
     warnings: list[str] = field(default_factory=list)   # for health.json
+    withdrawals: bool = False     # True: a row without a value is a value the source has taken back (D70)
 
 
 @dataclass(frozen=True)

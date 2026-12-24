@@ -2,9 +2,19 @@
 difference of two base series, as they were known on each day a base changed."""
 from __future__ import annotations
 
+import math
+
 import pandas as pd
 
 COLUMNS = ["period", "value", "known_from", "pit"]
+
+
+def _news(told: float | None, value: float) -> bool:
+    """Whether a value says something new after the last one told for its period. A missing one, made with a base value
+    that its source has taken back (D70), is news only after a value."""
+    if math.isnan(value):
+        return told is not None and not math.isnan(told)
+    return told != value
 
 
 def yoy_log(base_log: pd.DataFrame, *, periods: int = 12) -> pd.DataFrame:
@@ -35,7 +45,7 @@ def yoy_log(base_log: pd.DataFrame, *, periods: int = 12) -> pd.DataFrame:
             q = p - step
             if p in known and q in known and known[q] != 0:
                 y = (known[p] / known[q] - 1.0) * 100.0
-                if emitted.get(p) != y:
+                if _news(emitted.get(p), y):
                     emitted[p] = y
                     rows.append((p, y, pd.Timestamp(k), pit))
     out = pd.DataFrame(rows, columns=COLUMNS)
@@ -75,7 +85,7 @@ def diff_log(a_log: pd.DataFrame, b_log: pd.DataFrame) -> pd.DataFrame:
                 continue
             (va, qa, ka), (vb, qb, kb) = known[0][p], known[1][p]
             y = va - vb
-            if emitted.get(p) == y:
+            if not _news(emitted.get(p), y):
                 continue
             emitted[p] = y
             pit = "stimato" if "stimato" in (qa, qb) else (qb if kb > ka else qa)

@@ -34,7 +34,7 @@ def build(specs, logs: dict[str, pd.DataFrame], status: dict[str, str], today: d
         current = as_of(log, None)
         true_from = pit_true_from(log)
         series[spec.id] = {
-            "first": _iso(log["period"].min()), "last": _iso(log["period"].max()), "rows": int(len(log)),
+            "first": _iso(current.index.min()), "last": _iso(current.index.max()), "rows": int(len(log)),
             "revisions": int(len(log) - log["period"].nunique()),
             "pit_true_from": _iso(true_from),
             "last_fetched": pd.Timestamp(log["fetched_at"].max()).isoformat(),
