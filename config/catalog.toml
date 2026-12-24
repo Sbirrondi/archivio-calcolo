@@ -1355,6 +1355,11 @@ max_age_days = 12
 expected_type = "E"
 phase = 1
 note = "Può essere negativo (aprile 2020); valori pubblicati una volta alla settimana"
+exclude = [
+  { dal = 1986-01-02, al = 2013-12-10, solo_ritiri = true, motivo = "il 16/09/2026 la fonte ha svuotato insieme 743 giorni di borsa, ma le medie settimanali e mensili ufficiali dell'EIA tornano solo contandoli (D70)" },
+  { dal = 2014-10-14, al = 2014-12-24, solo_ritiri = true, motivo = "il 16/09/2026 la fonte ha svuotato insieme 743 giorni di borsa, ma le medie settimanali e mensili ufficiali dell'EIA tornano solo contandoli (D70)" },
+  { dal = 2015-01-08, al = 2015-02-04, solo_ritiri = true, motivo = "il 16/09/2026 la fonte ha svuotato insieme 743 giorni di borsa, ma le medie settimanali e mensili ufficiali dell'EIA tornano solo contandoli (D70)" },
+]
   [[series.candidates]]
   source = "fred"
   code = "DCOILWTICO"

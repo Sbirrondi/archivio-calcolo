@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from mda import calendar
+from mda import calendar, exclusions
 
 KINDS = ("freschezza", "buchi", "salto", "valore", "conflitto", "avviso_fonte", "revisione", "ritirati", "controllo",
          "validazione")
@@ -113,8 +113,9 @@ def check_old_revisions(spec, appended: pd.DataFrame, log_before: pd.DataFrame, 
 
 
 def check_withdrawn(spec, appended: pd.DataFrame) -> list[Issue]:
-    """Values that the source has taken back, as the log learned tonight (D70)."""
-    gone = appended.loc[appended["value"].isna(), "period"]
+    """Values that the source has taken back, as the log learned tonight (D70), save those that the views keep."""
+    rows = exclusions.drop_log(appended, spec.exclude)
+    gone = rows.loc[rows["value"].isna(), "period"]
     if gone.empty:
         return []
     return [Issue(spec.id, "ritirati", "avviso", f"{len(gone)} valori ritirati dalla fonte (il primo: "

@@ -42,10 +42,12 @@ class Candidate:
 @dataclass(frozen=True)
 class Exclusion:
     """Periods of a series wrong at the source (D39): they stay in the log and leave every view, start and end
-    included."""
+    included. With `withdrawals` only the withdrawals are wrong (D70): the views leave those rows out, so the value the
+    source had published stays."""
     start: date
     end: date
     reason: str
+    withdrawals: bool = False
 
 
 @dataclass(frozen=True)
@@ -112,8 +114,8 @@ def _spec(raw: dict) -> SeriesSpec:
         release_time_et=raw.get("release_time_et") or None, max_age_days=int(raw["max_age_days"]),
         expected_type=raw["expected_type"], phase=int(raw["phase"]), candidates=candidates,
         note=raw.get("note", ""),
-        exclude=tuple(Exclusion(_day(e["dal"]), _day(e["al"]), str(e.get("motivo", "")).strip())
-                      for e in raw.get("exclude", [])))
+        exclude=tuple(Exclusion(_day(e["dal"]), _day(e["al"]), str(e.get("motivo", "")).strip(),
+                                bool(e.get("solo_ritiri", False))) for e in raw.get("exclude", [])))
 
 
 def _day(value) -> date:

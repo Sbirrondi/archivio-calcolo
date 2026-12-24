@@ -469,7 +469,7 @@ def _night(h: dict, state: dict, *, work: Path, today: date, fetched_at: pd.Time
                 cur = store.read_current(arch / "current", spec.id)   # last night's: the source failed tonight
                 cur = cur if not cur.empty else as_of(logs[spec.id], None)
             else:
-                cur = as_of(logs[spec.id], None)
+                cur = as_of(exclusions.drop_log(logs[spec.id], spec.exclude), None)
             currents[spec.id] = exclusions.drop(cur, spec.exclude).rename(spec.id)
         except Exception as e:              # noqa: BLE001 - last night's current table stays
             health.add_critical(h, f"tabella corrente di {spec.id} non aggiornata: {type(e).__name__}: {e}")
