@@ -10,9 +10,9 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
-from openpyxl.styles import Font
 
 from mda.export.numbers import clean
+from mda.export.sheets import DATE_WIDTH, LINE_WIDTH, NUMBER_WIDTH, bold as _bold, fitting, set_widths, words
 from mda.instruments.summary import COLUMNS, Tables
 
 SHEETS = ["Strumenti", "Quotazioni", "Prezzi", "Rendimento totale", "Distribuzioni"]
@@ -20,7 +20,6 @@ DATE_COLUMNS = ("data_lancio", "prezzi_dal", "prezzi_al", "confronto_dal", "conf
 FORMATS = {"ter_pct": "0.00", "rendimento_annuo_strumento_pct": "0.00", "rendimento_annuo_indice_pct": "0.00",
            "differenza_annua_pct": "0.00", "tracking_error_pct": "0.00", "correlazione": "0.000"}
 DATE_FORMAT = "dd/mm/yyyy"
-BOLD = Font(bold=True)
 CSV_README = ("strumenti/: strumenti.csv (uno per riga del registro: anagrafica, quotazione e confronto con la serie), "
               "quotazioni.csv (tutte le quotazioni di ogni strumento), prezzi.csv (chiusure, una colonna per ISIN), "
               "rendimento_totale.csv (chiusure con le distribuzioni reinvestite, una colonna per ISIN), "
@@ -29,12 +28,6 @@ CSV_README = ("strumenti/: strumenti.csv (uno per riga del registro: anagrafica,
 
 def _missing(value) -> bool:
     return value is None or (not isinstance(value, str) and pd.isna(value))
-
-
-def _bold(ws, value):
-    cell = WriteOnlyCell(ws, value=value)
-    cell.font = BOLD
-    return cell
 
 
 def _date(ws, value):
@@ -86,12 +79,17 @@ def add_sheets(wb, t: Tables, texts: dict) -> None:
 
     ws = wb.create_sheet("Strumenti")
     ws.freeze_panes = "A2"
-    ws.append([_bold(ws, labels.get(c, c)) for c in COLUMNS])
+    header = [labels.get(c, c) for c in COLUMNS]
+    set_widths(ws, [DATE_WIDTH if c in DATE_COLUMNS else fitting(h, [] if c in FORMATS else t.summary[c])
+                    for c, h in zip(COLUMNS, header)])
+    ws.append([_bold(ws, h) for h in header])
     for row in _written(t.summary[COLUMNS], FORMATS).itertuples(index=False):
         ws.append([_cell(ws, c, v) for c, v in zip(COLUMNS, row)])
 
     ws = wb.create_sheet("Quotazioni")
     ws.freeze_panes = "A2"
+    longest = fitting("Strumento", names.values())
+    set_widths(ws, [fitting("ISIN", t.listings["isin"]), longest, fitting("Borsa", t.listings["borsa"]), 10, 10])
     ws.append([_bold(ws, c) for c in ("ISIN", "Strumento", "Borsa", "Valuta", "Ticker")])
     for r in t.listings.itertuples(index=False):
         ws.append([r.isin, names.get(r.isin), r.borsa, r.valuta, None if _missing(r.ticker) else r.ticker])
@@ -99,10 +97,10 @@ def add_sheets(wb, t: Tables, texts: dict) -> None:
     for title, table in (("Prezzi", _written(t.prices)), ("Rendimento totale", _written(t.total_returns))):
         ws = wb.create_sheet(title)
         ws.freeze_panes = "B4"
-        ws.column_dimensions["A"].width = 12
         isins = [c for c in table.columns if c != "data"]
+        set_widths(ws, [DATE_WIDTH] + [NUMBER_WIDTH] * len(isins))
         ws.append([_bold(ws, "ISIN")] + [_bold(ws, i) for i in isins])
-        ws.append([_bold(ws, "Strumento")] + [names.get(i) for i in isins])
+        ws.append([_bold(ws, "Strumento")] + [words(ws, names.get(i)) for i in isins])
         ws.append([_bold(ws, "Quotazione")] + [f"{listing[i][0]} ({listing[i][1]})" if i in listing else None
                                                for i in isins])
         for row in table.itertuples(index=False):
@@ -110,6 +108,7 @@ def add_sheets(wb, t: Tables, texts: dict) -> None:
 
     ws = wb.create_sheet("Distribuzioni")
     ws.freeze_panes = "A2"
+    set_widths(ws, [fitting("ISIN", t.distributions["isin"]), longest, DATE_WIDTH, NUMBER_WIDTH, 10])
     ws.append([_bold(ws, c) for c in ("ISIN", "Strumento", "Data di stacco", "Importo per quota", "Valuta")])
     for r in _written(t.distributions, ["importo"]).itertuples(index=False):
         ws.append([r.isin, names.get(r.isin), _date(ws, r.data), float(r.importo), listing.get(r.isin, (None, None))[1]])
@@ -119,10 +118,10 @@ def xlsx(t: Tables, path: Path, *, generated_at: str, texts: dict, notes: tuple[
     """The workbook of the instruments alone; `notes` go under the date of the file (its period)."""
     wb = Workbook(write_only=True)
     ws = wb.create_sheet("Leggimi")
-    ws.column_dimensions["A"].width = 120
+    ws.column_dimensions["A"].width = LINE_WIDTH
     ws.append([_bold(ws, title(texts))])
     for line in ["", f"Generato il: {generated_at}", *notes, "", *readme_lines(texts)]:
-        ws.append([line])
+        ws.append([words(ws, line)])
     add_sheets(wb, t, texts)
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)

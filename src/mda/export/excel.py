@@ -6,22 +6,15 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
-from openpyxl.styles import Font
 
 from mda.export.common import CATALOG_COLUMNS, RELEASE_PIT_MODES, catalog_table, readme_lines
+from mda.export.sheets import DATE_WIDTH, LINE_WIDTH, NUMBER_WIDTH, bold as _bold, fitting, set_widths, words
 from mda.pit import release_dates
 
 SHEETS = ["Leggimi", "Catalogo", "Finanziarie_G", "Macro_G", "Macro_S", "Macro_M", "Controlli_G", "Controlli_S",
           "Controlli_M", "Date_pubblicazione", "Vintage"]
 FREQ_SUFFIX = {"D": "G", "W": "S", "M": "M"}
 DATE_FORMAT = "dd/mm/yyyy"
-BOLD = Font(bold=True)
-
-
-def _bold(ws, value):
-    cell = WriteOnlyCell(ws, value=value)
-    cell.font = BOLD
-    return cell
 
 
 def _date(ws, value):
@@ -46,7 +39,7 @@ def _sheet_of(spec) -> str:
 def _wide(wb, title: str, members: list, currents: dict[str, pd.Series]) -> None:
     ws = wb.create_sheet(title)
     ws.freeze_panes = "B4"
-    ws.column_dimensions["A"].width = 12
+    set_widths(ws, [DATE_WIDTH] + [NUMBER_WIDTH] * len(members))
     for row_label, values in (("N.", [", ".join(s.items) for s in members]), ("Voce", [s.name for s in members]),
                               ("id", [s.id for s in members])):
         ws.append([_bold(ws, row_label)] + [_bold(ws, v) for v in values])
@@ -60,14 +53,16 @@ def build(specs, logs: dict[str, pd.DataFrame], currents: dict[str, pd.Series], 
     wb = Workbook(write_only=True)
 
     ws = wb.create_sheet("Leggimi")
-    ws.column_dimensions["A"].width = 120
+    ws.column_dimensions["A"].width = LINE_WIDTH
     for i, line in enumerate(readme_lines(generated_at, data_asof)):
-        ws.append([_bold(ws, line) if i == 0 else line])
+        ws.append([_bold(ws, line) if i == 0 else words(ws, line)])
 
     ws = wb.create_sheet("Catalogo")
     ws.freeze_panes = "A2"
+    table = catalog_table(specs, logs, currents, review)
+    set_widths(ws, [fitting(name, table[name]) for name in CATALOG_COLUMNS])
     ws.append([_bold(ws, c) for c in CATALOG_COLUMNS])
-    for row in catalog_table(specs, logs, currents, review).itertuples(index=False):
+    for row in table.itertuples(index=False):
         ws.append([None if (isinstance(v, float) and pd.isna(v)) else v for v in row])
 
     with_data = [s for s in specs if s.id in currents and not currents[s.id].empty]
