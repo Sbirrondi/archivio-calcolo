@@ -113,6 +113,12 @@ series = "MSCI_USA_VALUE"
 yahoo = "IUVL.L"
 same_index = false
 
+[[etf]]  # UBS MSCI USA Value UCITS ETF USD dis
+isin = "IE00B78JSG98"
+series = "MSCI_USA_VALUE"
+yahoo = "USVUSY.SW"
+same_index = true
+
 [[etf]]  # iShares MSCI USA Small Cap ESG Enhanced CTB UCITS ETF USD (Acc)
 isin = "IE00B3VWM098"
 series = "MSCI_USA_SMALL_CAP"
@@ -124,6 +130,12 @@ isin = "IE00B6SPMN59"
 series = "MSCI_USA_MIN_VOL"
 yahoo = "SPMV.L"
 same_index = false
+
+[[etf]]  # Amundi MSCI USA Minimum Volatility Factor UCITS ETF DR (in euro: nessuna quotazione in dollari su Yahoo)
+isin = "LU1589349734"
+series = "MSCI_USA_MIN_VOL"
+yahoo = "MIVU.PA"
+same_index = true
 
 [[etf]]  # State Street SPDR MSCI USA Small Cap Value Weighted UCITS ETF USD
 isin = "IE00BSPLC413"
@@ -143,16 +155,34 @@ series = "MSCI_USA_IT"
 yahoo = "XUTC.L"
 same_index = false
 
+[[etf]]  # iShares S&P 500 Information Technology Sector UCITS ETF USD (Acc)
+isin = "IE00B3WJKG14"
+series = "MSCI_USA_IT"
+yahoo = "IUIT.L"
+same_index = false
+
 [[etf]]  # Xtrackers MSCI USA Financials UCITS ETF 1D
 isin = "IE00BCHWNT26"
 series = "MSCI_USA_FINANCIALS"
 yahoo = "XUFN.L"
 same_index = true
 
+[[etf]]  # iShares S&P 500 Financials Sector UCITS ETF (Acc)
+isin = "IE00B4JNQZ49"
+series = "MSCI_USA_FINANCIALS"
+yahoo = "IUFS.L"
+same_index = false
+
 [[etf]]  # Xtrackers MSCI USA Energy UCITS ETF 1D
 isin = "IE00BCHWNS19"
 series = "MSCI_USA_ENERGY"
 yahoo = "XUEN.L"
+same_index = false
+
+[[etf]]  # iShares S&P 500 Energy Sector UCITS ETF (Acc)
+isin = "IE00B42NKQ00"
+series = "MSCI_USA_ENERGY"
+yahoo = "IUES.L"
 same_index = false
 
 [[etf]]  # Xtrackers MSCI USA Industrials UCITS ETF 1D
@@ -161,10 +191,22 @@ series = "MSCI_USA_INDUSTRIALS"
 yahoo = "XUIN.L"
 same_index = true
 
+[[etf]]  # iShares S&P 500 Industrials Sector UCITS ETF
+isin = "IE00B4LN9N13"
+series = "MSCI_USA_INDUSTRIALS"
+yahoo = "IUIS.L"
+same_index = false
+
 [[etf]]  # Xtrackers MSCI USA Consumer Discretionary UCITS ETF 1D
 isin = "IE00BGQYRR35"
 series = "MSCI_USA_CONS_DISCR"
 yahoo = "XUCD.L"
+same_index = false
+
+[[etf]]  # iShares S&P 500 Consumer Discretionary Sector UCITS ETF (Acc)
+isin = "IE00B4MCHD36"
+series = "MSCI_USA_CONS_DISCR"
+yahoo = "IUCD.L"
 same_index = false
 
 [[etf]]  # Xtrackers MSCI USA Communication Services UCITS ETF 1D
@@ -299,6 +341,12 @@ series = "MSCI_EUROPE_QUALITY"
 yahoo = "CEMQ.DE"
 same_index = false
 
+[[etf]]  # Amundi MSCI Europe Quality Factor UCITS ETF EUR (C)
+isin = "LU1681041890"
+series = "MSCI_EUROPE_QUALITY"
+yahoo = "QCEU.PA"
+same_index = true
+
 [[etf]]  # iShares Edge MSCI Europe Momentum Factor UCITS ETF
 isin = "IE00BQN1K786"
 series = "MSCI_EUROPE_MOMENTUM"
@@ -431,10 +479,22 @@ series = "US_HY_ETF"
 yahoo = "IHYU.L"
 same_index = true
 
+[[etf]]  # iShares USD High Yield Corporate Bond UCITS ETF USD (Acc)
+isin = "IE00BYXYYL56"
+series = "US_HY_ETF"
+yahoo = "IHYA.L"
+same_index = true
+
 [[etf]]  # iShares USD High Yield Corporate Bond UCITS ETF USD (Dist)
 isin = "IE00B4PY7Y77"
 series = "US_HY_CORP"
 yahoo = "IHYU.L"
+same_index = false
+
+[[etf]]  # iShares USD High Yield Corporate Bond UCITS ETF USD (Acc)
+isin = "IE00BYXYYL56"
+series = "US_HY_CORP"
+yahoo = "IHYA.L"
 same_index = false
 
 [[etf]]  # iShares USD Treasury Bond 20+yr UCITS ETF USD (Dist)
@@ -577,6 +637,12 @@ series = "EZ_IL_GOVT"
 yahoo = "IBCI.MI"
 same_index = true
 
+[[etf]]  # Amundi Euro Government Inflation-Linked Bond UCITS ETF Acc
+isin = "LU1650491282"
+series = "EZ_IL_GOVT"
+yahoo = "EMI.MI"
+same_index = true
+
 [[etf]]  # iShares Core UK Gilts UCITS ETF
 isin = "IE00B1FZSB30"
 series = "UK_GILTS"
@@ -587,6 +653,12 @@ same_index = false
 isin = "IE00B42WWV65"
 series = "UK_GILTS"
 yahoo = "VGOV.L"
+same_index = false
+
+[[etf]]  # Vanguard UK Gilt UCITS ETF Accumulating
+isin = "IE00BH04GW44"
+series = "UK_GILTS"
+yahoo = "VGVA.L"
 same_index = false
 
 [[etf]]  # iShares UK Gilts 0-5yr UCITS ETF GBP (Dist)
@@ -601,6 +673,12 @@ series = "UK_GILTS_1_3Y"
 yahoo = "UKG5.L"
 same_index = false
 
+[[etf]]  # iShares UK Gilts 0-5yr UCITS ETF GBP (Acc)
+isin = "IE000RCMNFR9"
+series = "UK_GILTS_1_3Y"
+yahoo = "IGL5.L"
+same_index = false
+
 [[etf]]  # iShares Core UK Gilts UCITS ETF: F72, tutte le scadenze
 isin = "IE00B1FZSB30"
 series = "UK_GILTS_7_10Y"
@@ -611,6 +689,12 @@ same_index = false
 isin = "IE00B42WWV65"
 series = "UK_GILTS_7_10Y"
 yahoo = "VGOV.L"
+same_index = false
+
+[[etf]]  # Vanguard UK Gilt UCITS ETF Accumulating
+isin = "IE00BH04GW44"
+series = "UK_GILTS_7_10Y"
+yahoo = "VGVA.L"
 same_index = false
 
 [[etf]]  # Xtrackers II GBP Overnight Rate Swap UCITS ETF 1D: F70, tasso SONIA
@@ -649,6 +733,18 @@ series = "EUR_IG_CORP"
 yahoo = "SYBC.DE"
 same_index = false
 
+[[etf]]  # iShares Core EUR Corporate Bond UCITS ETF (Acc)
+isin = "IE00BF11F565"
+series = "EUR_IG_CORP"
+yahoo = "IEAA.L"
+same_index = false
+
+[[etf]]  # Vanguard EUR Corporate Bond UCITS ETF Accumulating
+isin = "IE00BGYWT403"
+series = "EUR_IG_CORP"
+yahoo = "VECA.DE"
+same_index = false
+
 [[etf]]  # iShares EUR High Yield Corporate Bond UCITS ETF EUR (Dist)
 isin = "IE00B66F4759"
 series = "EUR_HY_CORP"
@@ -659,6 +755,12 @@ same_index = false
 isin = "LU1109942653"
 series = "EUR_HY_CORP"
 yahoo = "XHYG.DE"
+same_index = false
+
+[[etf]]  # iShares EUR High Yield Corporate Bond UCITS ETF EUR (Acc)
+isin = "IE00BF3N7094"
+series = "EUR_HY_CORP"
+yahoo = "HIGH.L"
 same_index = false
 
 [[etf]]  # iShares Core GBP Corporate Bond UCITS ETF
