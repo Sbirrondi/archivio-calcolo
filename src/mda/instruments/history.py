@@ -4,7 +4,8 @@ The logs keep every value Yahoo gave (rule 3). Every night find() looks for the 
 run writes them in strumenti/esclusi.parquet; the summary, the app and the exports leave them out:
 
 - a close in another currency, or of a day gone wrong: out of line with the series the instrument follows;
-- a distribution given twice: the same amount again a few days later."""
+- a distribution given twice: the same amount again a few days later;
+- a distribution of a fund that accumulates: it pays nothing."""
 from __future__ import annotations
 
 import math
@@ -17,11 +18,18 @@ import pandas as pd
 
 from mda.archive import store
 from mda.instruments.registry import Instrument
-from mda.instruments.update import DIST_DIR, PRICES_DIR
+from mda.instruments.update import DIST_DIR, PRICES_DIR, PROFILE_FILE, current_profile, normalize_profile
 from mda.pit import as_of
 
 EXCLUDED_FILE = "esclusi.parquet"
 CLOSE, DISTRIBUTION = "chiusura", "distribuzione"
+ACCUMULATING = "Accumulating"                                          # the word of the justETF profile
+
+
+def read_profile(root: Path) -> dict[str, dict[str, str]]:
+    """The profile in force of every instrument (empty without strumenti/anagrafica.parquet)."""
+    path = Path(root) / PROFILE_FILE
+    return current_profile(normalize_profile(pd.read_parquet(path))) if path.exists() else {}
 
 
 def read(root: Path, isin: str, known_on: date | None = None) -> tuple[pd.Series, pd.Series]:
@@ -99,7 +107,7 @@ def judged_on(instruments: list[Instrument]) -> dict[str, str]:
 def find(instruments: list[Instrument], root: Path, currents: dict[str, pd.Series], settings) -> pd.DataFrame:
     """The values wrong at the source in the whole history of every instrument: isin, cosa, data, valore. `settings`
     is [instruments] of settings.toml."""
-    rows = []
+    rows, profile = [], read_profile(root)
     for isin, sid in judged_on(instruments).items():
         closes, paid = read(root, isin)
         series = currents.get(sid)
@@ -107,7 +115,8 @@ def find(instruments: list[Instrument], root: Path, currents: dict[str, pd.Serie
             wrong = wrong_closes(closes, series.astype("float64"), gap_pct=settings.close_gap_pct,
                                  level_days=settings.close_level_days)
             rows += [(isin, CLOSE, day, closes[day]) for day in wrong]
-        rows += [(isin, DISTRIBUTION, day, paid[day])
-                 for day in repeated_distributions(paid, days=settings.distribution_repeat_days)]
+        accumulates = profile.get(isin, {}).get("distribuzione") == ACCUMULATING
+        rows += [(isin, DISTRIBUTION, day, paid[day]) for day in
+                 (paid.index if accumulates else repeated_distributions(paid, days=settings.distribution_repeat_days))]
     out = pd.DataFrame(rows, columns=["isin", "cosa", "data", "valore"])
     return out.astype({"isin": "object", "cosa": "object", "data": "datetime64[ns]", "valore": "float64"})

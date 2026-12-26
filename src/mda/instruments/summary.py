@@ -12,9 +12,8 @@ from pathlib import Path
 import pandas as pd
 
 from mda.instruments import tracking
-from mda.instruments.history import shown
+from mda.instruments.history import read_profile, shown
 from mda.instruments.registry import Instrument
-from mda.instruments.update import PROFILE_FILE, current_profile, normalize_profile
 
 COLUMNS = ["voce", "serie", "nome_serie", "valuta_serie",
            "isin", "nome", "emittente", "indice", "stesso_indice", "ter_pct", "replica", "metodo_replica", "struttura",
@@ -28,12 +27,6 @@ TRANSLATED = ("replica", "metodo_replica", "struttura", "ucits", "copertura_valu
 JUSTETF_CURRENCY = {"GBp": "GBX"}      # Yahoo writes pence GBp, justETF GBX
 NUMBERS = ("rendimento_annuo_strumento_pct", "rendimento_annuo_indice_pct", "differenza_annua_pct",
            "tracking_error_pct", "correlazione")
-
-
-def read_profile(root: Path) -> dict[str, dict[str, str]]:
-    """The profile in force of every instrument (empty without strumenti/anagrafica.parquet)."""
-    path = Path(root) / PROFILE_FILE
-    return current_profile(normalize_profile(pd.read_parquet(path))) if path.exists() else {}
 
 
 @dataclass(frozen=True)

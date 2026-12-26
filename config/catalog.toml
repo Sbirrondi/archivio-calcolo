@@ -1034,6 +1034,7 @@ release_lag_days = 1
 max_age_days = 6
 expected_type = "E"
 phase = 1
+exclude = [{ dal = 2003-02-07, al = 2017-12-15, solo_ritiri = true, motivo = "la FRED ha svuotato 1.146 giorni il 24/01/2018 e li ha rimessi uguali il 26/01/2021: erano già pubblici (D70)" }]
   [[series.candidates]]
   source = "fred"
   code = "RRPONTSYD"

@@ -12,6 +12,7 @@ from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Font
 
+from mda.export.numbers import clean
 from mda.instruments.summary import COLUMNS, Tables
 
 SHEETS = ["Strumenti", "Quotazioni", "Prezzi", "Rendimento totale", "Distribuzioni"]
@@ -62,6 +63,12 @@ def _cell(ws, column: str, value):
     return int(value) if float(value).is_integer() and column in ("prezzi", "distribuzioni", "mesi") else value
 
 
+def _written(table: pd.DataFrame, columns=None) -> pd.DataFrame:
+    """The table with its numbers as the files write them (mda.export.numbers)."""
+    columns = [c for c in table.columns if c != "data"] if columns is None else list(columns)
+    return table.assign(**{c: clean(table[c]) for c in columns}) if columns else table
+
+
 def title(texts: dict) -> str:
     return texts.get("strumenti", {}).get("titolo", "Strumenti operativi")
 
@@ -80,7 +87,7 @@ def add_sheets(wb, t: Tables, texts: dict) -> None:
     ws = wb.create_sheet("Strumenti")
     ws.freeze_panes = "A2"
     ws.append([_bold(ws, labels.get(c, c)) for c in COLUMNS])
-    for row in t.summary[COLUMNS].itertuples(index=False):
+    for row in _written(t.summary[COLUMNS], FORMATS).itertuples(index=False):
         ws.append([_cell(ws, c, v) for c, v in zip(COLUMNS, row)])
 
     ws = wb.create_sheet("Quotazioni")
@@ -89,7 +96,7 @@ def add_sheets(wb, t: Tables, texts: dict) -> None:
     for r in t.listings.itertuples(index=False):
         ws.append([r.isin, names.get(r.isin), r.borsa, r.valuta, None if _missing(r.ticker) else r.ticker])
 
-    for title, table in (("Prezzi", t.prices), ("Rendimento totale", t.total_returns)):
+    for title, table in (("Prezzi", _written(t.prices)), ("Rendimento totale", _written(t.total_returns))):
         ws = wb.create_sheet(title)
         ws.freeze_panes = "B4"
         ws.column_dimensions["A"].width = 12
@@ -104,7 +111,7 @@ def add_sheets(wb, t: Tables, texts: dict) -> None:
     ws = wb.create_sheet("Distribuzioni")
     ws.freeze_panes = "A2"
     ws.append([_bold(ws, c) for c in ("ISIN", "Strumento", "Data di stacco", "Importo per quota", "Valuta")])
-    for r in t.distributions.itertuples(index=False):
+    for r in _written(t.distributions, ["importo"]).itertuples(index=False):
         ws.append([r.isin, names.get(r.isin), _date(ws, r.data), float(r.importo), listing.get(r.isin, (None, None))[1]])
 
 
@@ -133,11 +140,11 @@ def _iso(values) -> pd.Series:
 
 def csv_files(t: Tables) -> dict[str, bytes]:
     """The strumenti/ files of csv.zip: UTF-8, comma separator, decimal point, ISO dates."""
-    summary = t.summary[COLUMNS].copy()
+    summary = _written(t.summary[COLUMNS], FORMATS)
     summary["stesso_indice"] = summary["stesso_indice"].map(lambda v: None if _missing(v) else "sì" if v else "no")
 
-    def dated(table: pd.DataFrame) -> bytes:
-        return _csv(table.assign(data=_iso(table["data"]).to_numpy()))
+    def dated(table: pd.DataFrame, columns=None) -> bytes:
+        return _csv(_written(table, columns).assign(data=_iso(table["data"]).to_numpy()))
     return {"strumenti/strumenti.csv": _csv(summary), "strumenti/quotazioni.csv": _csv(t.listings),
             "strumenti/prezzi.csv": dated(t.prices), "strumenti/rendimento_totale.csv": dated(t.total_returns),
-            "strumenti/distribuzioni.csv": dated(t.distributions)}
+            "strumenti/distribuzioni.csv": dated(t.distributions, ["importo"])}
