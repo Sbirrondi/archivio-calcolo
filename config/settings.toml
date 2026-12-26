@@ -138,7 +138,7 @@ STIP = { pct = 0.03, fonte = "https://www.ishares.com/us/products/239450/ishares
 BIL = { pct = 0.1352, fonte = "https://www.ssga.com/us/en/intermediary/etfs/spdr-bloomberg-1-3-month-t-bill-etf-bil", letta_il = "2026-11-29" }
 
 [delivery]
-# Consegna (B15): Excel, CSV e nota sugli strumenti, tagliati a una data (mda.delivery). Ogni voce è
+# Consegna (B15, D71): Excel con gli strumenti, CSV ed elenco delle voci, tagliati a una data (mda.delivery). Ogni voce è
 # rappresentata dalla sua serie; le voci senza dati propri dai sostituti qui sotto; dopo ogni voce le serie
 # aggiuntive che ne allungano la storia o ne danno una variante. Testi in docs/consegna/testi.toml.
 substitutes = { F14 = ["AQR_TSMOM", "ETF_DBMF"] }
