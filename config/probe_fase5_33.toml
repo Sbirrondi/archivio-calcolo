@@ -1,0 +1,9 @@
+# Sonda del 26/12/2026, secondo giro: valuta e storia delle altre quotazioni dei fondi di config/probe_fase5_32.toml.
+
+yahoo_extra = [
+  "HIGH.L",    # F66: iShares EUR High Yield (Acc); HIGH.AS ha i prezzi solo da ottobre 2026
+  "EMI.MI",    # F73: Amundi Euro Government Inflation-Linked (Acc), in euro a Milano
+  "LYQ7.DE",   # F73: lo stesso fondo a Francoforte
+  "MIVU.PA",   # F33: Amundi MSCI USA Minimum Volatility, in euro a Parigi
+  "UBU5.DE",   # F19: UBS MSCI USA Value, in euro a Francoforte
+]

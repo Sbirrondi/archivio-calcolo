@@ -6,55 +6,20 @@ isin = "IE00B78JSG98"
 series = "MSCI_USA_VALUE"
 yahoo = "USVUSY.SW"
 
-[[etf]]
-isin = "IE00B78JSG98"
-series = "MSCI_USA_VALUE"
-yahoo = "UBU5.DE"
-
-[[etf]]
-isin = "IE00B78JSG98"
-series = "MSCI_USA_VALUE"
-yahoo = "UC07.L"
-
 [[etf]]  # F33: Amundi MSCI USA Minimum Volatility Factor UCITS ETF DR
 isin = "LU1589349734"
 series = "MSCI_USA_MIN_VOL"
 yahoo = "MIVU.AS"
-
-[[etf]]
-isin = "LU1589349734"
-series = "MSCI_USA_MIN_VOL"
-yahoo = "MIVU.PA"
 
 [[etf]]  # F38: Amundi MSCI Europe Quality Factor UCITS ETF EUR (C)
 isin = "LU1681041890"
 series = "MSCI_EUROPE_QUALITY"
 yahoo = "QCEU.PA"
 
-[[etf]]
-isin = "LU1681041890"
-series = "MSCI_EUROPE_QUALITY"
-yahoo = "AMEQ.DE"
-
-[[etf]]
-isin = "LU1681041890"
-series = "MSCI_EUROPE_QUALITY"
-yahoo = "QCEU.MI"
-
 [[etf]]  # F73: Amundi Euro Government Inflation-Linked Bond UCITS ETF Acc
 isin = "LU1650491282"
 series = "EZ_IL_GOVT"
 yahoo = "MTI.PA"
-
-[[etf]]
-isin = "LU1650491282"
-series = "EZ_IL_GOVT"
-yahoo = "EMI.MI"
-
-[[etf]]
-isin = "LU1650491282"
-series = "EZ_IL_GOVT"
-yahoo = "LYQ7.DE"
 
 [[etf]]  # F59 e F16: iShares USD High Yield Corporate Bond UCITS ETF USD (Acc)
 isin = "IE00BYXYYL56"
@@ -66,11 +31,6 @@ isin = "IE00BF11F565"
 series = "EUR_IG_CORP"
 yahoo = "IEAA.L"
 
-[[etf]]
-isin = "IE00BF11F565"
-series = "EUR_IG_CORP"
-yahoo = "IUSG.DE"
-
 [[etf]]  # F65: Vanguard EUR Corporate Bond UCITS ETF Accumulating
 isin = "IE00BGYWT403"
 series = "EUR_IG_CORP"
@@ -80,11 +40,6 @@ yahoo = "VECA.DE"
 isin = "IE00BF3N7094"
 series = "EUR_HY_CORP"
 yahoo = "HIGH.AS"
-
-[[etf]]
-isin = "IE00BF3N7094"
-series = "EUR_HY_CORP"
-yahoo = "HIGH.L"
 
 [[etf]]  # F63 e F72: Vanguard UK Gilt UCITS ETF Accumulating
 isin = "IE00BH04GW44"
